@@ -45,16 +45,16 @@ public sealed class NpcQuest : MonoBehaviour
         new NpcQuestStep
         {
             id = "BersihkanAlunAlun",
-            judul = "Bersihkan Alun-Alun",
-            tujuan = "Kumpulkan sampah yang berserakan di sekitar alun-alun.",
+            judul = "Wajah Baru Lembayung",
+            tujuan = "Kumpulkan sampah yang berserakan di sekitar desa.",
             pesanLapor = "Kembali ke Bu Ratna di Balai Desa.",
             jenis = QuestLog.JenisSampah,
             target = 5,
             tawaranLines = new[]
             {
-                Line(NpcExpression.Khawatir, "Lihat alun-alun kita... Sejak badai, sampah berserakan di mana-mana."),
-                Line(NpcExpression.Serius, "Boleh saya minta tolong? Kumpulkan 5 sampah di sekitar alun-alun, ya."),
-                Line(NpcExpression.Ramah, "Kalau sudah terkumpul semua, kembali ke sini."),
+                Line(NpcExpression.Khawatir, "Sejak badai itu, kami masih berusaha memulihkan keadaan. Padahal Festival Bahari sudah semakin dekat."),
+                Line(NpcExpression.Serius, "Kalau kamu tidak keberatan, bolehkah Ibu meminta sedikit bantuan? Tolong kumpulkan 5 sampah di sekitar desa, ya."),
+                Line(NpcExpression.Ramah, "Kalau sudah terkumpul semua, kembali ke sini dan lapor ke Ibu."),
             },
             pengingatLines = new[]
             {
@@ -62,23 +62,23 @@ public sealed class NpcQuest : MonoBehaviour
             },
             selesaiLines = new[]
             {
-                Line(NpcExpression.Senang, "Wah, alun-alun jadi bersih sekali! Terima kasih banyak, ya."),
+                Line(NpcExpression.Senang, "Wah, desa jadi bersih sekali! Alun-alun ini sekarang siap dipakai untuk festival. Terima kasih, ya."),
                 Line(NpcExpression.Bangga, "Kamu memang bisa diandalkan. Desa ini butuh orang sepertimu."),
             },
         },
         new NpcQuestStep
         {
             id = "KebunUntukDesa",
-            judul = "Kebun untuk Desa",
-            tujuan = "Cangkul, tanam, siram, lalu panen wortel di kebun dekat rumah.",
+            judul = "Panen Pertama",
+            tujuan = "Tanam, siram, lalu panen wortel di kebun dekat rumah.",
             pesanLapor = "Kembali ke Bu Ratna di Balai Desa.",
             jenis = QuestLog.JenisPanen,
             target = 3,
             tawaranLines = new[]
             {
-                Line(NpcExpression.Serius, "Satu lagi, ya. Sejak badai, warga desa kekurangan bahan makanan."),
-                Line(NpcExpression.Ramah, "Kebun di dekat rumahmu masih bisa ditanami. Cangkul tanahnya, tanam benih, lalu siram setiap hari."),
-                Line(NpcExpression.Ramah, "Panen 3 wortel, lalu kembali ke sini dan ceritakan hasilnya."),
+                Line(NpcExpression.Ramah, "Ngomong-ngomong, kebunmu sudah lama sekali tidak dirawat, kan?"),
+                Line(NpcExpression.Serius, "Festival Bahari butuh bahan makanan dari kebun warga. Ambil penyiram di dekat sumur, tanam benih wortel, lalu siram."),
+                Line(NpcExpression.Ramah, "Kalau sudah panen 3 wortel, bawa ke sini, ya. Hasil panen pertamamu akan dipakai untuk festival."),
             },
             pengingatLines = new[]
             {
@@ -86,10 +86,10 @@ public sealed class NpcQuest : MonoBehaviour
             },
             selesaiLines = new[]
             {
-                Line(NpcExpression.Senang, "Wortelnya segar sekali! Warga pasti senang mendapat hasil kebunmu."),
-                Line(NpcExpression.Khawatir, "Tapi masih ada satu masalah besar. Dermaga kita rusak parah sejak badai."),
-                Line(NpcExpression.Serius, "Pak Darma, nelayan desa, sedang kesulitan memperbaikinya sendirian."),
-                Line(NpcExpression.Ramah, "Pergilah ke dermaga lewat jalan tenggara dan temui Pak Darma. Dia pasti senang dibantu."),
+                Line(NpcExpression.Senang, "Wortelnya segar sekali! Ini cukup untuk hidangan Festival Bahari nanti."),
+                Line(NpcExpression.Khawatir, "Tapi masih ada satu masalah. Dermaga rusak sejak badai, jadi nelayan belum bisa melaut dan ikan untuk festival belum ada."),
+                Line(NpcExpression.Serius, "Pak Darma, nelayan desa, sangat butuh bantuan di pesisir."),
+                Line(NpcExpression.Ramah, "Pergilah ke Dermaga lewat jalan desa dan temui Pak Darma di depan rumahnya, ya."),
             },
         },
     };

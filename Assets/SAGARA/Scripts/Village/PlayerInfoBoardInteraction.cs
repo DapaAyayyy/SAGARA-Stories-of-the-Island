@@ -38,7 +38,8 @@ public sealed class PlayerInfoBoardInteraction : MonoBehaviour
 
         if (IsReading)
         {
-            if (keyboard.eKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+            // Hanya E: tombol Esc dipakai menu pause (pengaturan) milik Dermaga.
+            if (keyboard.eKey.wasPressedThisFrame)
             {
                 Close();
             }
@@ -60,6 +61,18 @@ public sealed class PlayerInfoBoardInteraction : MonoBehaviour
         {
             Open(Target);
         }
+    }
+
+    /// <summary>Buka papan terdekat (dipanggil saat prompt [E] di HUD diklik).</summary>
+    public bool TryOpenTarget()
+    {
+        if (IsReading || Target == null)
+        {
+            return false;
+        }
+
+        Open(Target);
+        return true;
     }
 
     private InfoBoard FindTarget()

@@ -847,14 +847,12 @@ MonoBehaviour:
   - {fileID: 2800000, guid: b44e0964bda9cbe4aa2ad2329bcb663f, type: 3}
   - {fileID: 2800000, guid: 85296bd603757234d85bea977725382f, type: 3}
   firstLines:
-  - expression: 0
-    text: Oh, kamu sudah datang! Selamat datang di Desa Lembayung. Saya Ratna, kepala
-      desa di sini.
   - expression: 1
-    text: Kamu cucu keluarga yang dulu tinggal di rumah dekat kebun itu, kan? Senang
-      sekali kamu pulang!
+    text: Astaga, kamu sudah datang! Rasanya baru kemarin Ibu melihatmu berlarian di alun-alun.
+  - expression: 0
+    text: Selamat datang kembali di Desa Lembayung. Ibu senang sekali mendengar kabar kepulanganmu.
   - expression: 4
-    text: Tapi maaf, keadaan pulau kita sedang kurang baik...
+    text: Desa ini memang terlihat sedikit berbeda dari yang kamu ingat, ya...
   repeatLines:
   - expression: 1
     text: Eh, kamu lagi! Bagaimana kabar kebunmu hari ini?
@@ -871,7 +869,7 @@ MonoBehaviour:
   - question: Apa yang bisa saya bantu?
     answer:
     - expression: 3
-      text: Mulailah dari desa ini dulu. Saya akan memberimu tugas satu per satu, membersihkan alun-alun lalu merawat kebun di dekat rumahmu.
+      text: Mulailah dari desa ini dulu. Ibu akan memberimu tugas satu per satu, membersihkan desa lalu merawat kebun di dekat rumahmu.
     - expression: 0
       text: Setelah itu, bantulah Pak Darma di dermaga. Dia butuh tenaga untuk memulihkan pesisir kita.
   - question: Apa itu Festival Bahari?
@@ -881,7 +879,7 @@ MonoBehaviour:
     - expression: 4
       text: Sayangnya sudah bertahun-tahun festival itu tidak digelar.
     - expression: 2
-      text: Kalau desa, pesisir, dan lautnya pulih, kita pasti bisa menggelarnya lagi. Saya yakin!
+      text: Kalau desa, pesisir, dan lautnya pulih, kita pasti bisa menggelarnya lagi. Ibu yakin!
   - question: Bagaimana dengan dermaga?
     answer:
     - expression: 4
