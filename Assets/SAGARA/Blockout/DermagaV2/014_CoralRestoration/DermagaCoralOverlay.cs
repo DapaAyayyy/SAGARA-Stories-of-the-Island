@@ -662,8 +662,11 @@ namespace Sagara.DermagaV2
                     bool found = progress.HasDiscoveredCoral(item.id);
                     GetCoralMeta(item.id, out string sci, out string habitat, out string fallbackDesc);
                     string desc = !string.IsNullOrEmpty(item.description) ? item.description : fallbackDesc;
-                    AddCard(i, item.displayName, sci, desc, habitat, "Spesies Karang",
-                        item.portrait, item.accent, found, true, null, item.id);
+                    FishRarity coralRarity = (FishRarity)Mathf.Clamp(i, 0, 4);
+                    string rarityText = RarityName(coralRarity.ToString());
+                    Color badgeCol = RarityAccent(coralRarity);
+                    AddCard(i, item.displayName, sci, desc, habitat, rarityText,
+                        item.portrait, badgeCol, item.accent, found, true, null, item.id);
                     discovered += found ? 1 : 0;
                 }
                 int total = Mathf.Max(1, corals.Length);
@@ -682,7 +685,7 @@ namespace Sagara.DermagaV2
                     string rarityText = RarityName(rarity.rarity.ToString());
                     Color badgeCol = RarityAccent(rarity.rarity);
                     AddCard(i, indoName, sci, desc, habitat, rarityText,
-                        entry.portrait, badgeCol, found, false, entry.prefab, null);
+                        entry.portrait, badgeCol, badgeCol, found, false, entry.prefab, null);
                     discovered += found ? 1 : 0;
                 }
                 int total = Mathf.Max(1, fishing.rarities.Length);
@@ -697,7 +700,7 @@ namespace Sagara.DermagaV2
         }
 
         private void AddCard(int idx, string name, string scientificName, string description, string habitat, string badgeLabel,
-            Texture2D portrait, Color accent, bool found, bool coral, GameObject fish, string coralId)
+            Texture2D portrait, Color accent, Color specimenTint, bool found, bool coral, GameObject fish, string coralId)
         {
             var card = new Button { text = "", focusable = false };
             card.AddToClassList("sagara-card");
@@ -733,7 +736,7 @@ namespace Sagara.DermagaV2
                 if (fb)
                 {
                     thumb.style.backgroundImage = new StyleBackground(fb);
-                    thumb.style.unityBackgroundImageTintColor = found ? accent : new Color(0.16f, 0.22f, 0.25f, 0.85f);
+                    thumb.style.unityBackgroundImageTintColor = found ? specimenTint : new Color(0.16f, 0.22f, 0.25f, 0.85f);
                 }
             }
 
@@ -747,13 +750,13 @@ namespace Sagara.DermagaV2
                 card.AddToClassList("sagara-card-selected");
 
                 string hint = coral
-                    ? "Temukan fragmen karang ini saat memancing setelah restorasi."
+                    ? "Temukan terumbu karang ini saat memancing di dermaga setelah restorasi."
                     : "Tangkap ikan ini di dermaga Sagara untuk mencatatnya.";
 
                 RenderDetail(found ? name : "Belum Tercatat",
                     found ? description : hint,
                     habitat, found ? badgeLabel : "Terkunci",
-                    accent, found, coral, fish, coralId);
+                    accent, specimenTint, found, coral, fish, coralId);
             }
 
             cardSelectActions.Add(Select);
@@ -761,7 +764,7 @@ namespace Sagara.DermagaV2
         }
 
         private void RenderDetail(string name, string description, string habitat, string badgeLabel,
-            Color accent, bool found, bool coral, GameObject fish, string coralId)
+            Color accent, Color specimenTint, bool found, bool coral, GameObject fish, string coralId)
         {
             detail.Clear();
             preview.Clear();
@@ -775,7 +778,7 @@ namespace Sagara.DermagaV2
             aquariumBg.generateVisualContent += DrawAquariumBackdrop;
             activeAquariumBg = aquariumBg;
 
-            RenderTexture rendered = preview.Show(fish, coralId, accent, discovered: found);
+            RenderTexture rendered = preview.Show(fish, coralId, specimenTint, discovered: found);
             if (rendered)
             {
                 var image = new Image { image = rendered, scaleMode = ScaleMode.ScaleToFit };

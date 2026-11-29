@@ -8,7 +8,7 @@ namespace Sagara.DermagaV2
     [Serializable]
     internal sealed class DermagaQuestSnapshot
     {
-        internal const int CurrentVersion = 3;
+        internal const int CurrentVersion = 4;
 
         // Negative defaults make omitted fields invalid, including masks at a fresh start.
         public int schemaVersion = -1;
@@ -18,6 +18,7 @@ namespace Sagara.DermagaV2
         public int repairMask = -1;
         public int mangroveMask = -1;
         public int coralSupplyMask = -1;
+        public int festivalFishCaught = -1;
         public int resumeAfterMangroves;
         public string[] discoveredFish;
         public string[] discoveredCorals;
@@ -32,28 +33,32 @@ namespace Sagara.DermagaV2
                 discoveredCorals = Array.Empty<string>();
             }
 
-            if (schemaVersion != 2 || !IsValidLegacy())
+            if (schemaVersion == 2 && IsValidLegacy())
             {
-                return;
+                // Keeps partial wood/repair and earned fishing access while putting mangroves first.
+                if (phase >= (int)DermagaQuestPhase.CollectWood && phase <= (int)DermagaQuestPhase.FishingUnlocked)
+                {
+                    resumeAfterMangroves = phase;
+                    phase = (int)DermagaQuestPhase.PlantMangroves;
+                }
+                else if (phase == (int)DermagaQuestPhase.PlantMangroves
+                    || phase == (int)DermagaQuestPhase.ReportMangroves)
+                {
+                    resumeAfterMangroves = (int)DermagaQuestPhase.FishingUnlocked;
+                }
+                else if (phase == (int)DermagaQuestPhase.MangrovesComplete)
+                {
+                    phase = (int)DermagaQuestPhase.FishingUnlocked;
+                }
+
+                schemaVersion = 3;
             }
 
-            // Keeps partial wood/repair and earned fishing access while putting mangroves first.
-            if (phase >= (int)DermagaQuestPhase.CollectWood && phase <= (int)DermagaQuestPhase.FishingUnlocked)
+            if (schemaVersion == 3)
             {
-                resumeAfterMangroves = phase;
-                phase = (int)DermagaQuestPhase.PlantMangroves;
+                festivalFishCaught = 0;
+                schemaVersion = CurrentVersion;
             }
-            else if (phase == (int)DermagaQuestPhase.PlantMangroves
-                || phase == (int)DermagaQuestPhase.ReportMangroves)
-            {
-                resumeAfterMangroves = (int)DermagaQuestPhase.FishingUnlocked;
-            }
-            else if (phase == (int)DermagaQuestPhase.MangrovesComplete)
-            {
-                phase = (int)DermagaQuestPhase.FishingUnlocked;
-            }
-
-            schemaVersion = CurrentVersion;
         }
 
         internal static int Order(int stage)
@@ -75,7 +80,7 @@ namespace Sagara.DermagaV2
         {
             bool mangroveStage = phase == (int)DermagaQuestPhase.PlantMangroves
                 || phase == (int)DermagaQuestPhase.ReportMangroves;
-            if (phase < (int)DermagaQuestPhase.MeetPakDarma || phase > (int)DermagaQuestPhase.CoralRestored
+            if (phase < (int)DermagaQuestPhase.MeetPakDarma || phase > (int)DermagaQuestPhase.GoToFestival
                 || phase == (int)DermagaQuestPhase.MangrovesComplete
                 || (resumeAfterMangroves != 0 && (!mangroveStage
                     || resumeAfterMangroves < (int)DermagaQuestPhase.CollectWood
@@ -87,8 +92,24 @@ namespace Sagara.DermagaV2
             int rank = Order(phase);
             int dockRank = resumeAfterMangroves == 0 ? rank : Order(resumeAfterMangroves);
             return MatchMasks(rank, dockRank, false)
+                && ValidFestivalFishCount()
                 && ValidDiscoveries(discoveredFish, dockRank >= Order((int)DermagaQuestPhase.FishingUnlocked))
-                && ValidDiscoveries(discoveredCorals, phase == (int)DermagaQuestPhase.CoralRestored);
+                && ValidDiscoveries(discoveredCorals, phase >= (int)DermagaQuestPhase.CoralRestored);
+        }
+
+        private bool ValidFestivalFishCount()
+        {
+            if (phase < (int)DermagaQuestPhase.CatchFestivalFish)
+            {
+                return festivalFishCaught == 0;
+            }
+
+            if (phase == (int)DermagaQuestPhase.CatchFestivalFish)
+            {
+                return festivalFishCaught >= 0 && festivalFishCaught < DermagaIntroProgress.FestivalFishCount;
+            }
+
+            return festivalFishCaught == DermagaIntroProgress.FestivalFishCount;
         }
 
         private bool IsValidLegacy()
@@ -153,6 +174,7 @@ namespace Sagara.DermagaV2
                 && (repairMask & other.repairMask) == other.repairMask
                 && (mangroveMask & other.mangroveMask) == other.mangroveMask
                 && (coralSupplyMask & other.coralSupplyMask) == other.coralSupplyMask
+                && festivalFishCaught >= other.festivalFishCaught
                 && Array.TrueForAll(other.discoveredFish, id => Array.IndexOf(discoveredFish, id) >= 0)
                 && Array.TrueForAll(other.discoveredCorals, id => Array.IndexOf(discoveredCorals, id) >= 0));
         }

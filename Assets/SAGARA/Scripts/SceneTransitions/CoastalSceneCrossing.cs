@@ -18,6 +18,8 @@ namespace Sagara.SceneTransitions
         private static string pendingScene;
 
         [SerializeField] private string destinationScene;
+        [SerializeField] private string festivalDestinationScene = "Assets/SAGARA/Scenes/MainVillage_Festival.unity";
+        [SerializeField] private float loadingScreenSeconds = 4.0f;
         [SerializeField] private Transform arrival;
         [SerializeField] private CharacterController player;
         [SerializeField] private PlayerMovement movement;
@@ -46,7 +48,10 @@ namespace Sagara.SceneTransitions
             }
 
             arriving = true;
-            SetFade(1f);
+            if (!SagaraSceneTransition.IsTransitioning)
+            {
+                SetFade(1f);
+            }
             LockControls();
             player.enabled = false;
             player.transform.SetPositionAndRotation(arrival.position, arrival.rotation);
@@ -60,40 +65,66 @@ namespace Sagara.SceneTransitions
             {
                 // Allow scene Start and the follow camera's first LateUpdate under the opaque cover.
                 yield return new WaitForEndOfFrame();
+                bool universalCoverActive = SagaraSceneTransition.IsTransitioning;
                 var arrivalDrone = FindFirstObjectByType<DermagaOpeningDroneCinematic>();
                 if (arrivalDrone && arrivalDrone.ShouldPlayOpeningDrone)
                 {
                     // Cleanly hand off control locks under the black cover so the fade reveals Shot 1 directly.
                     UnlockControls();
                     arrivalDrone.PlayIntroDrone();
-                    yield return Fade(0f);
+                    if (!universalCoverActive) yield return Fade(0f);
                     yield break;
                 }
-                yield return Fade(0f);
+                if (!universalCoverActive)
+                {
+                    yield return Fade(0f);
+                }
+                else
+                {
+                    while (SagaraSceneTransition.IsTransitioning)
+                    {
+                        yield return null;
+                    }
+                }
                 UnlockControls();
             }
         }
 
         private void OnTriggerStay(Collider other)
         {
-            if (other != player || pendingScene != null || !movement.isActiveAndEnabled
+            if (other != player || pendingScene != null || SagaraSceneTransition.IsTransitioning || !movement.isActiveAndEnabled
                 || Vector3.Dot(player.transform.position - transform.position, transform.forward) < 0f
                 || Vector3.Dot(player.velocity, transform.forward) <= 0.1f)
             {
                 return;
             }
 
-            int index = SceneUtility.GetBuildIndexByScenePath(destinationScene);
+            string targetScene = dermagaQuest && dermagaQuest.FestivalUnlocked
+                && !string.IsNullOrEmpty(festivalDestinationScene)
+                ? festivalDestinationScene
+                : destinationScene;
+
+            int index = SceneUtility.GetBuildIndexByScenePath(targetScene);
             if (index < 0)
             {
                 enabled = false;
-                Debug.LogError($"Scene crossing destination is absent from the build scene list: {destinationScene}", this);
+                Debug.LogError($"Scene crossing destination is absent from the build scene list: {targetScene}", this);
                 return;
             }
 
-            pendingScene = destinationScene;
+            pendingScene = targetScene;
             LockControls();
-            StartCoroutine(Depart(index));
+            if (!SagaraSceneTransition.LoadSceneByBuildIndex(index, minLoadingSeconds: loadingScreenSeconds,
+                onBeforeReveal: () =>
+                {
+                    if (pendingScene == targetScene && !FindFirstObjectByType<CoastalSceneCrossing>())
+                    {
+                        pendingScene = null;
+                    }
+                }))
+            {
+                StartCoroutine(Depart(index));
+            }
         }
 
         private IEnumerator Depart(int index)
