@@ -38,7 +38,8 @@ public sealed class PlayerInfoBoardInteraction : MonoBehaviour
 
         if (IsReading)
         {
-            if (keyboard.eKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+            // Hanya E: tombol Esc dipakai menu pause (pengaturan) milik Dermaga.
+            if (keyboard.eKey.wasPressedThisFrame)
             {
                 Close();
             }

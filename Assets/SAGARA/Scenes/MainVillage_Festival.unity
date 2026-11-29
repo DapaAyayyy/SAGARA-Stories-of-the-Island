@@ -69309,6 +69309,93 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 907526079}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &909242483
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 909242485}
+  - component: {fileID: 909242484}
+  m_Layer: 0
+  m_Name: Audio_SuasanaDesa
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &909242484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909242483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2eeff828fa65ae94aa1483a81cbccdbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sagara.DermagaV2.DermagaAudioDirector
+  player: {fileID: 0}
+  quest: {fileID: 0}
+  fishing: {fileID: 0}
+  dialogue: {fileID: 0}
+  expedition: {fileID: 0}
+  bgmClip: {fileID: 8300000, guid: a9da248ea2b52a04281afcd59aa28571, type: 3}
+  bgmVolume: 0.42
+  windAmbienceClip: {fileID: 8300000, guid: e265e379a9122c7419192de1a62d59fc, type: 3}
+  birdCallClips: []
+  windAmbienceVolume: 0.24
+  birdBaseVolume: 0.28
+  birdMinIntervalSeconds: 4.8
+  birdMaxIntervalSeconds: 11.2
+  footstepWood: {fileID: 8300000, guid: a19a88f01c8ea2c469645c76eb5182e9, type: 3}
+  footstepSand: {fileID: 8300000, guid: 8001c6a4af1f90940992a0fad3c58220, type: 3}
+  footstepGrass: {fileID: 8300000, guid: f465b8d9d47200b418499dcc3e14b005, type: 3}
+  footstepWoodVariants:
+  - {fileID: 8300000, guid: 6b6c2a5f7dac327408f5ee2d82c6c8c6, type: 3}
+  - {fileID: 8300000, guid: 8adb2a8c52ed2294d91cfe110235b6e2, type: 3}
+  - {fileID: 8300000, guid: e64b5d4a6cff5634c801058e319883a1, type: 3}
+  footstepSandVariants:
+  - {fileID: 8300000, guid: eeb9bc7fd4624b34c86ce17a8a63a17f, type: 3}
+  - {fileID: 8300000, guid: f9163878699d7164eadfc68aa0f55e39, type: 3}
+  - {fileID: 8300000, guid: d958004bf7d8e4146ba470075115cd9c, type: 3}
+  footstepGrassVariants:
+  - {fileID: 8300000, guid: 79394bdb88324014ea016478888ca4a2, type: 3}
+  - {fileID: 8300000, guid: daca4f24c0072534db498213cc893c66, type: 3}
+  - {fileID: 8300000, guid: 82fe7de735a4de44bb4ee52912ab7574, type: 3}
+  pickupTrash: {fileID: 8300000, guid: 513f2693b34256a46894a36d972379ea, type: 3}
+  pickupWood: {fileID: 8300000, guid: 2b2eb81e80799414d863ca432ac46919, type: 3}
+  hammerRepair: {fileID: 8300000, guid: 2355bf66ce4f7684da65385f067d72be, type: 3}
+  mangrovePlant: {fileID: 8300000, guid: 2d371da3ba6cdaf4285126f176cdc5de, type: 3}
+  questComplete: {fileID: 8300000, guid: 6ebe29429051b724986a97dd5822e07a, type: 3}
+  dialogVoice: {fileID: 8300000, guid: 2a38a5c706e508143b30940966e9a970, type: 3}
+  dialogVoiceVariants:
+  - {fileID: 8300000, guid: f42ab55b59e712d4c95def1d8183fb49, type: 3}
+  - {fileID: 8300000, guid: 87b3fc2de82e1a548810237fa2b5044b, type: 3}
+  - {fileID: 8300000, guid: be5874a3726426a4d9b6f75927db3e04, type: 3}
+  fishingCast: {fileID: 8300000, guid: 2a1d6a358a00fd148b446244582ca986, type: 3}
+  fishingSplash: {fileID: 8300000, guid: 2ec484f0d7676b94185babf9dd2bcd38, type: 3}
+  boatBoard: {fileID: 8300000, guid: 1dbf57e894a52e54c9e3a1c840000b08, type: 3}
+  boatEngineLoop: {fileID: 8300000, guid: aff6480a767a54c468d7249a5bd7d12a, type: 3}
+  boatHorn: {fileID: 8300000, guid: c8586f11df54ee04ebd59e10589ab59d, type: 3}
+--- !u!4 &909242485
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909242483}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &909350326
 GameObject:
   m_ObjectHideFlags: 0
@@ -125958,6 +126045,7 @@ MonoBehaviour:
   - Dan di sinilah aku ingin memulai cerita baruku.
   bookTexture: {fileID: 2800000, guid: a83da28453232d548a3743b1f87755ee, type: 3}
   endingPhoto: {fileID: 2800000, guid: 42a1979faedccc3448052abe00759778, type: 3}
+  logo: {fileID: 2800000, guid: b248ccff225c0984c8f2a524ed130fe4, type: 3}
   slides:
   - gambar: {fileID: 2800000, guid: a1543c949c2ddb947ba6af476f2f98ff, type: 3}
     bab: "Kembali ke Kampung Halaman \xB7 Desa Lembayung"
@@ -161319,3 +161407,4 @@ SceneRoots:
   - {fileID: 389914435}
   - {fileID: 2000795435}
   - {fileID: 1742595553}
+  - {fileID: 909242485}

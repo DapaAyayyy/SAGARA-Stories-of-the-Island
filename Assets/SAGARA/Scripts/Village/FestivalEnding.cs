@@ -65,6 +65,8 @@ public sealed class FestivalEnding : MonoBehaviour
     [Header("Halaman terakhir jurnal")]
     [SerializeField] private Texture2D bookTexture;
     [SerializeField] private Texture2D endingPhoto;
+    [Tooltip("Logo SAGARA buatan Fathan (Art/MainMenu/SAGARA_TitleLogo.png). Kosong = judul ditulis biasa.")]
+    [SerializeField] private Texture2D logo;
 
     [Header("Kredit")]
     [SerializeField] private CreditSlide[] slides = new CreditSlide[0];
@@ -353,8 +355,16 @@ public sealed class FestivalEnding : MonoBehaviour
         rightPage.style.alignItems = Align.Center;
         rightPage.style.justifyContent = Justify.Center;
         PageLine("MAIN STORY COMPLETED", 14, new Color(0.55f, 0.4f, 0.26f), true, 10f, 3f);
-        PageLine("SAGARA", 58, Teal, true, -4f, 4f);
-        PageLine("Stories of the Island", 20, new Color(0.84f, 0.42f, 0.32f), true, 14f, 0.5f);
+        if (logo)
+        {
+            Logo(rightPage, 330f, 8f);
+        }
+        else
+        {
+            PageLine("SAGARA", 58, Teal, true, -4f, 4f);
+            PageLine("Stories of the Island", 20, new Color(0.84f, 0.42f, 0.32f), true, 14f, 0.5f);
+        }
+
         var wave = Box(rightPage);
         wave.style.width = 180;
         wave.style.height = 18;
@@ -438,6 +448,20 @@ public sealed class FestivalEnding : MonoBehaviour
         });
     }
 
+    // Gambar logo SAGARA dengan perbandingan lebar:tinggi sesuai gambar aslinya.
+    private VisualElement Logo(VisualElement parent, float width, float marginBottom)
+    {
+        VisualElement image = Box(parent);
+        image.style.width = width;
+        image.style.maxWidth = Length.Percent(100);
+        image.style.height = width * logo.height / logo.width;
+        image.style.marginBottom = marginBottom;
+        image.style.flexShrink = 0;
+        image.style.backgroundImage = new StyleBackground(logo);
+        image.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+        return image;
+    }
+
     private Label PageLine(string text, int size, Color color, bool display, float marginBottom, float spacing)
     {
         Label label = Text(rightPage, text, size, color, display);
@@ -489,8 +513,16 @@ public sealed class FestivalEnding : MonoBehaviour
             Box(creditsColumn).style.height = 90;
         }
 
-        CreditLabel("SAGARA", 68, Cream, true, 0f, 5f);
-        CreditLabel("Stories of the Island", 22, Gold, true, 24f, 1f);
+        if (logo)
+        {
+            Logo(creditsColumn, 560f, 22f);
+        }
+        else
+        {
+            CreditLabel("SAGARA", 68, Cream, true, 0f, 5f);
+            CreditLabel("Stories of the Island", 22, Gold, true, 24f, 1f);
+        }
+
         CreditLabel(closingLine, 19, Cream, false, 0f, 0.5f);
 
         // Nama bab di pojok kiri bawah, mengikuti gambar latar yang sedang tampil.

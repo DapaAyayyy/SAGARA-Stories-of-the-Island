@@ -322,7 +322,6 @@ public sealed class InfoBoardUI : MonoBehaviour
         row.style.alignSelf = Align.Center;
         row.style.marginTop = 16;
         row.Add(Keycap("E"));
-        row.Add(Keycap("Esc"));
         var text = new Label("Tutup") { pickingMode = PickingMode.Ignore };
         text.style.fontSize = 17;
         text.style.color = new Color(1f, 0.95f, 0.84f);
