@@ -62,6 +62,18 @@ public sealed class PlayerInfoBoardInteraction : MonoBehaviour
         }
     }
 
+    /// <summary>Buka papan terdekat (dipanggil saat prompt [E] di HUD diklik).</summary>
+    public bool TryOpenTarget()
+    {
+        if (IsReading || Target == null)
+        {
+            return false;
+        }
+
+        Open(Target);
+        return true;
+    }
+
     private InfoBoard FindTarget()
     {
         InfoBoard nearest = null;
