@@ -26,6 +26,7 @@ namespace Sagara.DermagaV2
         [SerializeField] private FishLandingPresentation landing;
         [SerializeField] private SessionFishVisuals fishVisuals;
         [SerializeField] private DermagaCleanupHud cleanupHud;
+        [SerializeField] private DermagaCoralExpedition coralExpedition;
 
         [Header("016_SteamPolish Assets")]
         [SerializeField] private StyleSheet fishingStyle;
@@ -99,7 +100,10 @@ namespace Sagara.DermagaV2
         private Label resultRarityTag;
         private Label resultHabitatTag;
         private Button continueButton;
+        private VisualElement continueBg;
+        private VisualElement continueChevron;
         private Label continueLabel;
+        private bool continueHovered;
 
         // Observed Fishing State & Animation Clocks
         private FishingState observedState = FishingState.Idle;
@@ -167,6 +171,7 @@ namespace Sagara.DermagaV2
             if (!landing) landing = GetComponentInParent<FishLandingPresentation>();
             if (!fishVisuals) fishVisuals = GetComponentInParent<SessionFishVisuals>();
             if (!cleanupHud) cleanupHud = FindFirstObjectByType<DermagaCleanupHud>();
+            if (!coralExpedition) coralExpedition = FindFirstObjectByType<DermagaCoralExpedition>();
 
             if (specimenPreviewShader)
             {
@@ -263,7 +268,7 @@ namespace Sagara.DermagaV2
             biteBanner = MakeEl(rootContainer, "fish-bite-banner", ignorePicking: true);
             biteBg = MakeEl(biteBanner, "fish-bite-bg", ignorePicking: true);
             biteBg.generateVisualContent += DrawBiteBannerBg;
-            biteTitle = MakeLabel(biteBanner, "Ikan Menggigit!", "fish-bite-title", display: true);
+            biteTitle = MakeLabel(biteBanner, "Ada Tarikan!", "fish-bite-title", display: true);
             biteSub = MakeLabel(biteBanner, "Bersiap!", "fish-bite-sub", display: true);
         }
 
@@ -272,7 +277,7 @@ namespace Sagara.DermagaV2
             failBanner = MakeEl(rootContainer, "fish-fail-banner", ignorePicking: true);
             failBg = MakeEl(failBanner, "fish-fail-bg", ignorePicking: true);
             failBg.generateVisualContent += DrawFailBannerBg;
-            MakeLabel(failBanner, "Ikan Berhasil Lepas", "fish-fail-title", display: true);
+            MakeLabel(failBanner, "Tangkapan Terlepas", "fish-fail-title", display: true);
             MakeLabel(failBanner, "Tenang, laut masih menyimpan cerita.", "fish-fail-sub", display: false);
         }
 
@@ -426,13 +431,34 @@ namespace Sagara.DermagaV2
             resultRarityTag = MakeLabel(tags, "Umum", "fish-result-tag", display: true);
             resultHabitatTag = MakeLabel(tags, "Dermaga Pesisir", "fish-result-tag fish-result-tag-habitat", display: true);
 
-            // Tactile 3D Continue Button
+            // Refined Coastal Hairline Continue Button (Key -> Divider -> Label -> Chevron)
             continueButton = new Button(AcknowledgeResult) { text = "", focusable = false };
             continueButton.AddToClassList("fish-continue-btn");
-            AttachTactileFeedback(continueButton);
+            continueButton.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                continueHovered = true;
+                DermagaUiAudio.PlayHover();
+                continueBg?.MarkDirtyRepaint();
+                continueChevron?.MarkDirtyRepaint();
+            });
+            continueButton.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                continueHovered = false;
+                continueButton.RemoveFromClassList("sagara-ui-pressed");
+                continueBg?.MarkDirtyRepaint();
+                continueChevron?.MarkDirtyRepaint();
+            });
+            continueButton.RegisterCallback<PointerDownEvent>(_ => continueButton.AddToClassList("sagara-ui-pressed"));
+            continueButton.RegisterCallback<PointerUpEvent>(_ => continueButton.RemoveFromClassList("sagara-ui-pressed"));
             resultCenter.Add(continueButton);
-            continueLabel = MakeLabel(continueButton, "Lanjutkan", "fish-continue-label", display: true);
+
+            continueBg = MakeEl(continueButton, "fish-continue-bg", ignorePicking: true);
+            continueBg.generateVisualContent += DrawContinueButtonBg;
             MakeLabel(continueButton, "Enter", "fish-continue-key", display: true);
+            MakeEl(continueButton, "fish-continue-divider", ignorePicking: true);
+            continueLabel = MakeLabel(continueButton, "Lanjutkan", "fish-continue-label", display: true);
+            continueChevron = MakeEl(continueButton, "fish-continue-chevron", ignorePicking: true);
+            continueChevron.generateVisualContent += DrawContinueChevron;
         }
 
         private Button MakeEscButton(VisualElement parent)
@@ -655,7 +681,7 @@ namespace Sagara.DermagaV2
 
             if (session.Selected != null)
             {
-                biteTitle.text = "Ikan Menggigit!";
+                biteTitle.text = "Ada Tarikan!";
                 biteSub.text = $"{RarityIndo(session.Selected.rarity)}  ·  Bersiap!";
                 biteSub.style.color = RarityBright(session.Selected.rarity);
             }
@@ -945,6 +971,8 @@ namespace Sagara.DermagaV2
             resultSpotlight.MarkDirtyRepaint();
             resultDiamondL.MarkDirtyRepaint();
             resultDiamondR.MarkDirtyRepaint();
+            continueBg?.MarkDirtyRepaint();
+            continueChevron?.MarkDirtyRepaint();
 
             if (canAck && Keyboard.current != null
                 && (Keyboard.current.enterKey.wasPressedThisFrame
@@ -958,23 +986,42 @@ namespace Sagara.DermagaV2
         private void PopulateResultModal()
         {
             var res = session.LastResult;
+            FishRarity rarity = res != null ? res.rarity : (session.Selected != null ? session.Selected.rarity : FishRarity.Common);
+            resultLegendary = rarity == FishRarity.Legendary;
+            resultAccent = RarityBright(rarity);
+            resultKicker.text = "TANGKAPAN BERHASIL";
+            ApplyRarityStyleDark(resultRarityTag, rarity);
+            continueButton.EnableInClassList("fish-continue-btn-legendary", resultLegendary);
+            continueLabel.text = "Lanjutkan";
+
+            var coralCatch = coralExpedition ? coralExpedition.ActiveCoralCatch : null;
+            if (coralCatch != null)
+            {
+                GetCoralMeta(coralCatch.id, out string sci, out string habitat);
+                resultName.text = coralCatch.displayName;
+                resultSci.text = sci;
+                resultHabitatTag.text = habitat;
+
+                if (fishPreview != null)
+                {
+                    RenderTexture rt = fishPreview.Show(null, coralCatch.id, coralCatch.accent, discovered: true);
+                    resultSpecimenImage.image = rt ? (Texture)rt : coralCatch.portrait;
+                }
+                else
+                {
+                    resultSpecimenImage.image = coralCatch.portrait;
+                }
+                return;
+            }
+
             var entry = fishVisuals && fishVisuals.catalog ? fishVisuals.catalog.Find(session.Selected) : null;
-            FishRarity rarity = res != null ? res.rarity : FishRarity.Common;
             string fishId = res != null ? res.fishId : string.Empty;
             string fallback = entry != null ? entry.displayName : "Ikan Pesisir";
 
-            GetFishMeta(fishId, fallback, out string indoName, out string sci, out string habitat);
-            resultLegendary = rarity == FishRarity.Legendary;
-            resultAccent = RarityBright(rarity);
-
-            resultKicker.text = resultLegendary ? "TANGKAPAN LEGENDARIS" : "TANGKAPAN BERHASIL";
+            GetFishMeta(fishId, fallback, out string indoName, out string fishSci, out string fishHabitat);
             resultName.text = indoName;
-            resultSci.text = sci;
-            resultHabitatTag.text = habitat;
-            ApplyRarityStyleDark(resultRarityTag, rarity);
-
-            continueButton.EnableInClassList("fish-continue-btn-legendary", resultLegendary);
-            continueLabel.text = "Lanjutkan";
+            resultSci.text = fishSci;
+            resultHabitatTag.text = fishHabitat;
 
             if (fishPreview != null && entry != null && entry.prefab != null)
             {
@@ -1869,6 +1916,94 @@ namespace Sagara.DermagaV2
             slot.cap.style.scale = new Scale(Vector3.one);
             slot.pop.text = "";
             slot.pop.style.opacity = 0f;
+        }
+
+        private void DrawContinueButtonBg(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 24f || r.height < 16f) return;
+
+            var p = ctx.painter2D;
+            Rect body = new Rect(1f, 1f, r.width - 2f, r.height - 2f);
+            float radius = body.height * 0.5f;
+
+            // Soft deep sea-glass drop shadow underneath
+            p.fillColor = new Color(0.01f, 0.06f, 0.10f, 0.48f);
+            DrawRoundedRect(p, new Rect(1f, 3f, r.width - 2f, r.height - 2f), radius);
+            p.Fill();
+
+            // Cohesive translucent deep-lagoon glass body (brightens gently on hover)
+            Color bg = resultLegendary
+                ? (continueHovered ? new Color(0.16f, 0.24f, 0.22f, 0.92f) : new Color(0.10f, 0.18f, 0.20f, 0.84f))
+                : (continueHovered ? new Color(0.08f, 0.23f, 0.30f, 0.92f) : new Color(0.05f, 0.16f, 0.22f, 0.80f));
+            p.fillColor = bg;
+            DrawRoundedRect(p, body, radius);
+            p.Fill();
+
+            // Whisper-thin top inner light sheen
+            p.strokeColor = new Color(1f, 0.98f, 0.90f, continueHovered ? 0.24f : 0.14f);
+            p.lineWidth = 1f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(radius, 2.2f));
+            p.LineTo(new Vector2(r.width - radius, 2.2f));
+            p.Stroke();
+
+            // Refined warm-gold coastal rim matching the top kicker & diamonds
+            Color rim = resultLegendary
+                ? new Color(1.00f, 0.86f, 0.40f, continueHovered ? 0.98f : 0.78f)
+                : new Color(0.98f, 0.88f, 0.58f, continueHovered ? 0.94f : 0.58f);
+            p.strokeColor = rim;
+            p.lineWidth = continueHovered ? 1.5f : 1.25f;
+            DrawRoundedRect(p, body, radius);
+            p.Stroke();
+        }
+
+        private void DrawContinueChevron(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            float cx = r.width * 0.5f;
+            float cy = r.height * 0.5f;
+            var p = ctx.painter2D;
+            p.strokeColor = new Color(1.00f, 0.88f, 0.56f, continueHovered ? 1f : 0.82f);
+            p.lineWidth = 1.8f;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(new Vector2(cx - 2.2f, cy - 4.2f));
+            p.LineTo(new Vector2(cx + 2.2f, cy));
+            p.LineTo(new Vector2(cx - 2.2f, cy + 4.2f));
+            p.Stroke();
+        }
+
+        private static void GetCoralMeta(string coralId, out string sci, out string habitat)
+        {
+            switch (coralId)
+            {
+                case "branching_coral_observation":
+                    sci = "Acropora cervicornis";
+                    habitat = "Terumbu Dangkal";
+                    return;
+                case "plate_coral_observation":
+                    sci = "Acropora hyacinthus";
+                    habitat = "Lereng Terumbu";
+                    return;
+                case "massive_coral_observation":
+                    sci = "Diploria labyrinthiformis";
+                    habitat = "Zona Ombak";
+                    return;
+                case "seafan_coral_observation":
+                    sci = "Gorgonia ventalina";
+                    habitat = "Arus Lepas Pantai";
+                    return;
+                case "anemone_coral_observation":
+                    sci = "Entacmaea quadricolor";
+                    habitat = "Celah Terumbu";
+                    return;
+                default:
+                    sci = "Anthozoa marina";
+                    habitat = "Terumbu Pesisir";
+                    return;
+            }
         }
 
         private static void ApplyRarityStyleDark(Label badge, FishRarity rarity)

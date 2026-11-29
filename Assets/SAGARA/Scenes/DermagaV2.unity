@@ -12529,6 +12529,30 @@ MonoBehaviour:
     slot: -1
     approach: 76
     target: {fileID: 1948900648}
+  - phase: 14
+    slot: -1
+    approach: 84
+    target: {fileID: 2402492709165542560}
+  - phase: 16
+    slot: -1
+    approach: 84
+    target: {fileID: 2402492709165542560}
+  - phase: 17
+    slot: -1
+    approach: 0
+    target: {fileID: 390559008}
+  - phase: 15
+    slot: -1
+    approach: 29
+    target: {fileID: 1069952981}
+  - phase: 15
+    slot: -1
+    approach: 30
+    target: {fileID: 120703593}
+  - phase: 15
+    slot: -1
+    approach: 38
+    target: {fileID: 1919862880}
 --- !u!4 &149454256
 Transform:
   m_ObjectHideFlags: 0
@@ -26749,19 +26773,45 @@ MonoBehaviour:
   fishing: {fileID: 1524655667}
   dialogue: {fileID: 1892850623}
   expedition: {fileID: 2045886625}
-  bgmClip: {fileID: 8300000, guid: fe1e58c4b46117648a016df6bcd32b29, type: 3}
-  oceanAmbienceClip: {fileID: 0}
-  bgmVolume: 0.5
-  ambienceVolume: 0
+  bgmClip: {fileID: 8300000, guid: a9da248ea2b52a04281afcd59aa28571, type: 3}
+  bgmVolume: 0.42
+  windAmbienceClip: {fileID: 8300000, guid: e265e379a9122c7419192de1a62d59fc, type: 3}
+  birdCallClips:
+  - {fileID: 8300000, guid: db51938521746d3408c4f63a8496d780, type: 3}
+  - {fileID: 8300000, guid: 7b150229388809347ad30f3f7791cb2a, type: 3}
+  - {fileID: 8300000, guid: 226b12d5ba5ede64d990e4dc43dad8c9, type: 3}
+  - {fileID: 8300000, guid: 93075c94b0a5f6848a4b5a2a5a6e4a0d, type: 3}
+  - {fileID: 8300000, guid: 3eefd7ecff5300f4d9444bc07ecead40, type: 3}
+  - {fileID: 8300000, guid: 4387fb7e269f9f340bdab1eda8f9ff81, type: 3}
+  windAmbienceVolume: 0.24
+  birdBaseVolume: 0.28
+  birdMinIntervalSeconds: 4.8
+  birdMaxIntervalSeconds: 11.2
   footstepWood: {fileID: 8300000, guid: a19a88f01c8ea2c469645c76eb5182e9, type: 3}
   footstepSand: {fileID: 8300000, guid: 8001c6a4af1f90940992a0fad3c58220, type: 3}
   footstepGrass: {fileID: 8300000, guid: f465b8d9d47200b418499dcc3e14b005, type: 3}
+  footstepWoodVariants:
+  - {fileID: 8300000, guid: 6b6c2a5f7dac327408f5ee2d82c6c8c6, type: 3}
+  - {fileID: 8300000, guid: 8adb2a8c52ed2294d91cfe110235b6e2, type: 3}
+  - {fileID: 8300000, guid: e64b5d4a6cff5634c801058e319883a1, type: 3}
+  footstepSandVariants:
+  - {fileID: 8300000, guid: eeb9bc7fd4624b34c86ce17a8a63a17f, type: 3}
+  - {fileID: 8300000, guid: f9163878699d7164eadfc68aa0f55e39, type: 3}
+  - {fileID: 8300000, guid: d958004bf7d8e4146ba470075115cd9c, type: 3}
+  footstepGrassVariants:
+  - {fileID: 8300000, guid: 79394bdb88324014ea016478888ca4a2, type: 3}
+  - {fileID: 8300000, guid: daca4f24c0072534db498213cc893c66, type: 3}
+  - {fileID: 8300000, guid: 82fe7de735a4de44bb4ee52912ab7574, type: 3}
   pickupTrash: {fileID: 8300000, guid: 513f2693b34256a46894a36d972379ea, type: 3}
   pickupWood: {fileID: 8300000, guid: 2b2eb81e80799414d863ca432ac46919, type: 3}
   hammerRepair: {fileID: 8300000, guid: 2355bf66ce4f7684da65385f067d72be, type: 3}
   mangrovePlant: {fileID: 8300000, guid: 2d371da3ba6cdaf4285126f176cdc5de, type: 3}
   questComplete: {fileID: 8300000, guid: 6ebe29429051b724986a97dd5822e07a, type: 3}
   dialogVoice: {fileID: 8300000, guid: 2a38a5c706e508143b30940966e9a970, type: 3}
+  dialogVoiceVariants:
+  - {fileID: 8300000, guid: f42ab55b59e712d4c95def1d8183fb49, type: 3}
+  - {fileID: 8300000, guid: 87b3fc2de82e1a548810237fa2b5044b, type: 3}
+  - {fileID: 8300000, guid: be5874a3726426a4d9b6f75927db3e04, type: 3}
   fishingCast: {fileID: 8300000, guid: 2a1d6a358a00fd148b446244582ca986, type: 3}
   fishingSplash: {fileID: 8300000, guid: 2ec484f0d7676b94185babf9dd2bcd38, type: 3}
   boatBoard: {fileID: 8300000, guid: 1dbf57e894a52e54c9e3a1c840000b08, type: 3}
@@ -32213,6 +32263,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sagara.SceneTransitions.CoastalSceneCrossing
   destinationScene: Assets/SAGARA/Scenes/MainVillage.unity
+  festivalDestinationScene: Assets/SAGARA/Scenes/MainVillage_Festival.unity
+  loadingScreenSeconds: 4
   arrival: {fileID: 576609663}
   player: {fileID: 464937867}
   movement: {fileID: 1489595260}
@@ -34801,6 +34853,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1854159513}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &438866969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 438866970}
+  - component: {fileID: 438866971}
+  m_Layer: 0
+  m_Name: Dialog_MancingFestival
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &438866970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438866969}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9848078, z: -0, w: 0.17364824}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 739264796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &438866971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438866969}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee948ad752ec36243bac452191fb49dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  displayName: Pak Darma
+  role: Nelayan
+  talkDistance: 2.2
+  turnSpeed: 360
+  portraits:
+  - {fileID: 2800000, guid: d95f6dd21b8a8574ebe228053d4dab51, type: 3}
+  - {fileID: 2800000, guid: 7e823d71038b819438f203eed167c8f4, type: 3}
+  - {fileID: 2800000, guid: 3fda0f5139cb774479d8b6502860a1a6, type: 3}
+  - {fileID: 2800000, guid: 80e52718cd8018947a2bcca743b371c1, type: 3}
+  - {fileID: 2800000, guid: 74e0612239fccb649b0954dab6036936, type: 3}
+  firstLines:
+  - expression: 0
+    text: Coba pancing tiga ikan segar dari spot memancing di ujung dermaga. Kalau
+      sudah dapat tiga ekor, bawa kabar ke Bapak, ya.
+  repeatLines: []
+  choicePrompt:
+    expression: 0
+    text: Ada yang ingin kamu tanyakan?
+  topics: []
+  farewellOption: Tidak ada, terima kasih.
+  farewellLines: []
 --- !u!1 &439447358
 GameObject:
   m_ObjectHideFlags: 0
@@ -60030,6 +60147,9 @@ Transform:
   - {fileID: 1421671756}
   - {fileID: 867074009}
   - {fileID: 926315045}
+  - {fileID: 438866970}
+  - {fileID: 1471111096}
+  - {fileID: 1516069784}
   m_Father: {fileID: 1809370022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &739607137
@@ -74135,8 +74255,17 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 74e0612239fccb649b0954dab6036936, type: 3}
   firstLines:
   - expression: 1
-    text: Terima kasih sudah membantu di terumbu, Nak. Saat memancing, catat apa
-      yang kamu amati di Jurnal Pesisir. Biarkan karang hidup tetap di tempatnya.
+    text: Terima kasih sudah membantu di terumbu, Nak. Laut kita pelan-pelan mulai
+      hidup kembali.
+  - expression: 0
+    text: Oh iya, baru saja ada kabar dari Bu Ratna. Desa Lembayung akan menggelar
+      Festival Bahari lagi setelah bertahun-tahun!
+  - expression: 3
+    text: Biasanya warga merayakannya dengan bakar ikan bersama di alun-alun. Tolong
+      pancingkan tiga ikan segar di dermaga untuk dibawa ke festival, ya.
+  - expression: 0
+    text: Kalau sudah dapat tiga ekor, langsung kabari Bapak. Jangan lupa juga catat
+      hasil tangkapanmu di Jurnal Pesisir.
   repeatLines: []
   choicePrompt:
     expression: 0
@@ -99957,6 +100086,7 @@ MonoBehaviour:
   landing: {fileID: 1524655670}
   fishVisuals: {fileID: 1524655668}
   cleanupHud: {fileID: 1029386308}
+  coralExpedition: {fileID: 2045886625}
   fishingStyle: {fileID: 7433441132597879392, guid: ef7c6a188e4557649b7cbc1b4a9916ac, type: 3}
   displayFont: {fileID: 12800000, guid: 4323be678d0fb24489699b1f89307ed7, type: 3}
   bodyFont: {fileID: 12800000, guid: 9456a846ebe967346b9540da71fcd66c, type: 3}
@@ -116178,6 +116308,77 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 2692040745193749951, guid: ee8cdcedf0020cb43b28ae56782fdbb6, type: 3}
+--- !u!1 &1471111095
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1471111096}
+  - component: {fileID: 1471111097}
+  m_Layer: 0
+  m_Name: Dialog_LaporIkanFestival
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1471111096
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471111095}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9848078, z: -0, w: 0.17364824}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 739264796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1471111097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471111095}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee948ad752ec36243bac452191fb49dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  displayName: Pak Darma
+  role: Nelayan
+  talkDistance: 2.2
+  turnSpeed: 360
+  portraits:
+  - {fileID: 2800000, guid: d95f6dd21b8a8574ebe228053d4dab51, type: 3}
+  - {fileID: 2800000, guid: 7e823d71038b819438f203eed167c8f4, type: 3}
+  - {fileID: 2800000, guid: 3fda0f5139cb774479d8b6502860a1a6, type: 3}
+  - {fileID: 2800000, guid: 80e52718cd8018947a2bcca743b371c1, type: 3}
+  - {fileID: 2800000, guid: 74e0612239fccb649b0954dab6036936, type: 3}
+  firstLines:
+  - expression: 1
+    text: Wah, tiga ikannya segar-segar sekali! Pasti harum kalau dibakar bersama
+      warga nanti.
+  - expression: 2
+    text: Bapak siapkan keranjangnya biar mudah kamu bawa. Sekarang pergilah ke Desa
+      Lembayung lewat jalan masuk di atas.
+  - expression: 0
+    text: Temui Bu Ratna dan nikmati Festival Bahari di alun-alun. Bapak akan segera
+      menyusul!
+  repeatLines: []
+  choicePrompt:
+    expression: 0
+    text: Ada yang ingin kamu tanyakan?
+  topics: []
+  farewellOption: Tidak ada, terima kasih.
+  farewellLines: []
 --- !u!1 &1471343791 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 596828799528226793, guid: ce95d41a1da16f746a322cef7e80bdcd, type: 3}
@@ -119655,6 +119856,71 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.019895285, y: 0.026083292, z: -0.00001728721}
     m_Extent: {x: 0.03722636, y: 0.040967777, z: 0.04809822}
   m_DirtyAABB: 0
+--- !u!1 &1516069783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1516069784}
+  - component: {fileID: 1516069785}
+  m_Layer: 0
+  m_Name: Dialog_BerangkatFestival
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1516069784
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1516069783}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9848078, z: -0, w: 0.17364824}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 739264796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1516069785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1516069783}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee948ad752ec36243bac452191fb49dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  displayName: Pak Darma
+  role: Nelayan
+  talkDistance: 2.2
+  turnSpeed: 360
+  portraits:
+  - {fileID: 2800000, guid: d95f6dd21b8a8574ebe228053d4dab51, type: 3}
+  - {fileID: 2800000, guid: 7e823d71038b819438f203eed167c8f4, type: 3}
+  - {fileID: 2800000, guid: 3fda0f5139cb774479d8b6502860a1a6, type: 3}
+  - {fileID: 2800000, guid: 80e52718cd8018947a2bcca743b371c1, type: 3}
+  - {fileID: 2800000, guid: 74e0612239fccb649b0954dab6036936, type: 3}
+  firstLines:
+  - expression: 0
+    text: Ikannya sudah siap dibawa, Nak. Ikuti jalan masuk menuju Desa Lembayung
+      untuk menghadiri Festival Bahari. Bapak menyusul sebentar lagi!
+  repeatLines: []
+  choicePrompt:
+    expression: 0
+    text: Ada yang ingin kamu tanyakan?
+  topics: []
+  farewellOption: Tidak ada, terima kasih.
+  farewellLines: []
 --- !u!1 &1516246778 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 596828799528226793, guid: ce95d41a1da16f746a322cef7e80bdcd, type: 3}
@@ -172239,6 +172505,9 @@ MonoBehaviour:
   reportCoralSuppliesDialogue: {fileID: 1421671757}
   boardRestorationBoatDialogue: {fileID: 867074010}
   coralRestoredDialogue: {fileID: 926315044}
+  catchFestivalFishDialogue: {fileID: 438866971}
+  reportFestivalFishDialogue: {fileID: 1471111097}
+  goToFestivalDialogue: {fileID: 1516069785}
 --- !u!114 &2402492709165542563
 MonoBehaviour:
   m_ObjectHideFlags: 0

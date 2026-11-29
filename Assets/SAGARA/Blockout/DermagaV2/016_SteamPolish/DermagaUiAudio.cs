@@ -1,10 +1,18 @@
+using Sagara.MainMenu;
 using UnityEngine;
 
 namespace Sagara.DermagaV2
 {
-    /// <summary>Synthesizes soft, cozy woody/kalimba UI feedback tones so buttons and journal pages feel alive without external audio dependencies.</summary>
+    /// <summary>
+    /// Cohesive warm acoustic UI & fishing-minigame feedback audio for DermagaV2.
+    /// Loads studio-produced F-Major acoustic marimba/harp/parchment WAV assets from
+    /// Resources/DermagaAudio/ (matching Main Menu's sonic identity) and strictly obeys
+    /// SagaraGameSettings.SfxVolume & MasterVolume (0% = true digital silence).
+    /// </summary>
     internal static class DermagaUiAudio
     {
+        private const string ResPrefix = "DermagaAudio/";
+
         private static AudioSource source;
         private static AudioClip hoverClip;
         private static AudioClip clickClip;
@@ -18,188 +26,112 @@ namespace Sagara.DermagaV2
         private static AudioClip fishCatchClip;
         private static AudioClip clingSparkleClip;
         private static float lastHoverTime = -1f;
+        private static float lastClickTime = -1f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            source = null;
+            hoverClip = null;
+            clickClip = null;
+            pageClip = null;
+            openClip = null;
+            lockedClip = null;
+            fishHitClip = null;
+            fishMissClip = null;
+            fishBiteClip = null;
+            fishThresholdClip = null;
+            fishCatchClip = null;
+            clingSparkleClip = null;
+            lastHoverTime = -1f;
+            lastClickTime = -1f;
+        }
 
         internal static void PlayHover()
         {
-            if (Time.unscaledTime - lastHoverTime < 0.06f)
-            {
-                return;
-            }
+            if (Time.unscaledTime - lastHoverTime < 0.065f) return;
             lastHoverTime = Time.unscaledTime;
-            EnsureReady();
-            if (source && hoverClip)
-            {
-                source.pitch = Random.Range(0.97f, 1.04f);
-                source.PlayOneShot(hoverClip, 0.14f);
-            }
+            PlayScaled(EnsureAndGet(ref hoverClip, "SFX_UI_Hover"), 0.30f, Random.Range(0.985f, 1.015f));
         }
 
         internal static void PlayClick()
         {
-            EnsureReady();
-            if (source && clickClip)
-            {
-                source.pitch = Random.Range(0.96f, 1.04f);
-                source.PlayOneShot(clickClip, 0.26f);
-            }
+            if (Time.unscaledTime - lastClickTime < 0.045f) return;
+            lastClickTime = Time.unscaledTime;
+            PlayScaled(EnsureAndGet(ref clickClip, "SFX_UI_Click"), 0.42f, Random.Range(0.985f, 1.015f));
         }
 
         internal static void PlayPageTurn()
         {
-            EnsureReady();
-            if (source && pageClip)
-            {
-                source.pitch = Random.Range(0.96f, 1.05f);
-                source.PlayOneShot(pageClip, 0.24f);
-            }
+            PlayScaled(EnsureAndGet(ref pageClip, "SFX_UI_PageTurn"), 0.44f, Random.Range(0.96f, 1.05f));
         }
 
         internal static void PlayOpenBook()
         {
-            EnsureReady();
-            if (source && openClip)
-            {
-                source.pitch = 1f;
-                source.PlayOneShot(openClip, 0.25f);
-            }
+            PlayScaled(EnsureAndGet(ref openClip, "SFX_UI_OpenBook"), 0.42f, 1.0f);
         }
 
         internal static void PlayLocked()
         {
-            EnsureReady();
-            if (source && lockedClip)
-            {
-                source.pitch = Random.Range(0.96f, 1.03f);
-                source.PlayOneShot(lockedClip, 0.24f);
-            }
+            PlayScaled(EnsureAndGet(ref lockedClip, "SFX_UI_Locked"), 0.38f, Random.Range(0.97f, 1.03f));
         }
 
         internal static void PlayFishHit(int streak)
         {
-            EnsureReady();
-            if (source && fishHitClip)
-            {
-                float semitones = Mathf.Clamp(streak, 0, 8) * 0.75f;
-                source.pitch = Mathf.Pow(2f, semitones / 12f);
-                source.PlayOneShot(fishHitClip, 0.24f);
-            }
+            float semitones = Mathf.Clamp(streak, 0, 8) * 0.65f;
+            PlayScaled(EnsureAndGet(ref fishHitClip, "SFX_Fish_Hit"), 0.46f, Mathf.Pow(2f, semitones / 12f));
         }
 
         internal static void PlayFishMiss()
         {
-            EnsureReady();
-            if (source && fishMissClip)
-            {
-                source.pitch = Random.Range(0.94f, 1.02f);
-                source.PlayOneShot(fishMissClip, 0.22f);
-            }
+            PlayScaled(EnsureAndGet(ref fishMissClip, "SFX_Fish_Miss"), 0.40f, Random.Range(0.95f, 1.02f));
         }
 
         internal static void PlayFishBite()
         {
-            EnsureReady();
-            if (source && fishBiteClip)
-            {
-                source.pitch = 1f;
-                source.PlayOneShot(fishBiteClip, 0.28f);
-            }
+            PlayScaled(EnsureAndGet(ref fishBiteClip, "SFX_Fish_Bite"), 0.50f, 1.0f);
         }
 
         internal static void PlayFishThreshold()
         {
-            EnsureReady();
-            if (source && fishThresholdClip)
-            {
-                source.pitch = 1f;
-                source.PlayOneShot(fishThresholdClip, 0.26f);
-            }
+            PlayScaled(EnsureAndGet(ref fishThresholdClip, "SFX_Fish_Threshold"), 0.48f, 1.0f);
         }
 
         internal static void PlayFishCatch(bool legendary)
         {
-            EnsureReady();
-            if (source && fishCatchClip)
-            {
-                source.pitch = legendary ? 1.12f : 1.0f;
-                source.PlayOneShot(fishCatchClip, legendary ? 0.32f : 0.26f);
-            }
+            PlayScaled(EnsureAndGet(ref fishCatchClip, "SFX_Fish_Catch"), legendary ? 0.56f : 0.48f, legendary ? 1.08f : 1.0f);
         }
 
         internal static void PlayClingSparkle(float pitch = 1.0f)
         {
-            EnsureReady();
-            if (source && clingSparkleClip)
-            {
-                source.pitch = pitch;
-                source.PlayOneShot(clingSparkleClip, 0.34f);
-            }
+            PlayScaled(EnsureAndGet(ref clingSparkleClip, "SFX_Cling_Sparkle"), 0.42f, Mathf.Clamp(pitch, 0.85f, 1.25f));
         }
 
-        private static void EnsureReady()
+        private static AudioClip EnsureAndGet(ref AudioClip cache, string resourceName)
         {
-            if (!source)
-            {
-                var go = new GameObject("DermagaUiAudio") { hideFlags = HideFlags.DontSave };
-                source = go.AddComponent<AudioSource>();
-                source.playOnAwake = false;
-                source.spatialBlend = 0f;
-            }
-            if (!hoverClip)         hoverClip         = BuildTone("UI_Hover",         0.035f, 580f, 700f, 0.0f);
-            if (!clickClip)         clickClip         = BuildTone("UI_Click",         0.065f, 640f, 380f, 0.06f);
-            if (!pageClip)          pageClip          = BuildTone("UI_Page",          0.115f, 420f, 520f, 0.24f);
-            if (!openClip)          openClip          = BuildChord("UI_Open",         0.22f,  523.25f, 659.25f, 783.99f);
-            if (!lockedClip)        lockedClip        = BuildTone("UI_Locked",        0.090f, 220f, 130f, 0.05f);
-            if (!fishHitClip)       fishHitClip       = BuildTone("UI_FishHit",       0.095f, 587.33f, 783.99f, 0.02f);
-            if (!fishMissClip)      fishMissClip      = BuildTone("UI_FishMiss",      0.110f, 210f, 125f, 0.08f);
-            if (!fishBiteClip)      fishBiteClip      = BuildChord("UI_FishBite",     0.20f,  659.25f, 880.00f, 1046.50f);
-            if (!fishThresholdClip) fishThresholdClip = BuildChord("UI_FishThresh",   0.26f,  587.33f, 880.00f, 1174.66f);
-            if (!fishCatchClip)     fishCatchClip     = BuildChord("UI_FishCatch",    0.34f,  523.25f, 659.25f, 1046.50f);
-            if (!clingSparkleClip)  clingSparkleClip  = BuildChord("UI_ClingSparkle", 0.42f, 1046.50f, 1318.51f, 2093.00f);
+            EnsureSource();
+            if (!cache) cache = Resources.Load<AudioClip>(ResPrefix + resourceName);
+            return cache;
         }
 
-        private static AudioClip BuildTone(string name, float duration, float fStart, float fEnd, float noiseMix)
+        private static void PlayScaled(AudioClip clip, float baseVolume, float pitch)
         {
-            const int rate = 44100;
-            int samples = Mathf.Max(128, Mathf.RoundToInt(rate * duration));
-            var data = new float[samples];
-            float phase = 0f;
-            uint seed = 2463534242u;
-            for (int i = 0; i < samples; i++)
-            {
-                float t = i / (float)samples;
-                float env = Mathf.Sin(Mathf.Min(1f, t * 8f) * Mathf.PI * 0.5f) * Mathf.Pow(1f - t, 2.2f);
-                float freq = Mathf.Lerp(fStart, fEnd, t);
-                phase += (2f * Mathf.PI * freq) / rate;
-                float tone = Mathf.Sin(phase) * 0.78f + Mathf.Sin(phase * 2f) * 0.22f;
-                seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
-                float n = ((seed & 0xFFFF) / 32768f - 1f) * noiseMix;
-                data[i] = Mathf.Clamp((tone * (1f - noiseMix) + n) * env * 0.7f, -1f, 1f);
-            }
-            var clip = AudioClip.Create(name, samples, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            if (!source || !clip) return;
+            float vol = baseVolume * SagaraGameSettings.SfxVolume;
+            if (vol <= 0.0001f) return;
+            source.pitch = pitch;
+            source.PlayOneShot(clip, vol);
         }
 
-        private static AudioClip BuildChord(string name, float duration, float f1, float f2, float f3)
+        private static void EnsureSource()
         {
-            const int rate = 44100;
-            int samples = Mathf.RoundToInt(rate * duration);
-            var data = new float[samples];
-            for (int i = 0; i < samples; i++)
-            {
-                float sec = i / (float)rate;
-                float t = i / (float)samples;
-                float env1 = Mathf.Exp(-sec * 14f) * Mathf.Clamp01(sec * 120f);
-                float env2 = sec > 0.045f ? Mathf.Exp(-(sec - 0.045f) * 12f) * Mathf.Clamp01((sec - 0.045f) * 120f) : 0f;
-                float env3 = sec > 0.09f ? Mathf.Exp(-(sec - 0.09f) * 10f) * Mathf.Clamp01((sec - 0.09f) * 120f) : 0f;
-                float s = Mathf.Sin(2f * Mathf.PI * f1 * sec) * env1 * 0.45f
-                    + Mathf.Sin(2f * Mathf.PI * f2 * sec) * env2 * 0.40f
-                    + Mathf.Sin(2f * Mathf.PI * f3 * sec) * env3 * 0.35f;
-                data[i] = Mathf.Clamp(s * (1f - t * 0.2f), -1f, 1f);
-            }
-            var clip = AudioClip.Create(name, samples, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            if (source) return;
+            SagaraGameSettings.EnsureInitialized();
+            var go = new GameObject("DermagaUiAudio") { hideFlags = HideFlags.DontSave };
+            source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f;
         }
     }
 }

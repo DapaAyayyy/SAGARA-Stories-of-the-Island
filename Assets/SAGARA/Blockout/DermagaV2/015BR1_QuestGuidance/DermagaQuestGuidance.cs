@@ -181,16 +181,24 @@ namespace Sagara.DermagaV2
             }
             SolveRoutes(entry);
             Destination chosen = null;
+            int chosenApproach = -1;
             float shortest = float.PositiveInfinity;
             foreach (var target in destinations)
             {
-                if (Available(target) && cost[target.approach] < shortest)
+                if (!Available(target))
+                {
+                    continue;
+                }
+
+                int approach = ResolveApproach(target);
+                if (cost[approach] < shortest)
                 {
                     chosen = target;
-                    shortest = cost[target.approach];
+                    chosenApproach = approach;
+                    shortest = cost[approach];
                 }
             }
-            if (chosen == null)
+            if (chosen == null || chosenApproach < 0)
             {
                 ClearPresentation();
                 return;
@@ -199,7 +207,7 @@ namespace Sagara.DermagaV2
             CurrentTarget = chosen.target;
             Distance = shortest + Vector3.Distance(pos, routeEntry);
             forwardRoute.Clear();
-            for (int node = chosen.approach; node >= 0; node = predecessor[node])
+            for (int node = chosenApproach; node >= 0; node = predecessor[node])
             {
                 forwardRoute.Add(node);
             }
@@ -251,6 +259,35 @@ namespace Sagara.DermagaV2
                 from = to;
             }
             HideUnusedDots(count);
+        }
+
+        private int ResolveApproach(Destination target)
+        {
+            if (target.target != quest.transform || route.Length == 0)
+            {
+                return target.approach;
+            }
+
+            Vector3 pos = target.target.position;
+            int bestIndex = target.approach;
+            float bestScore = float.PositiveInfinity;
+            for (int i = 0; i < route.Length; i++)
+            {
+                if (!route[i])
+                {
+                    continue;
+                }
+
+                Vector3 delta = route[i].position - pos;
+                float score = delta.x * delta.x + delta.z * delta.z + 7f * delta.y * delta.y;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestIndex = i;
+                }
+            }
+
+            return bestIndex;
         }
 
         private bool Available(Destination target)

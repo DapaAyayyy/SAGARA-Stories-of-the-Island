@@ -22,7 +22,10 @@ namespace Sagara.DermagaV2
         CollectCoralSupplies = 11,
         ReportCoralSupplies = 12,
         BoardRestorationBoat = 13,
-        CoralRestored = 14
+        CoralRestored = 14,
+        CatchFestivalFish = 15,
+        ReportFestivalFish = 16,
+        GoToFestival = 17
     }
 
     [DefaultExecutionOrder(-50)]
@@ -35,6 +38,7 @@ namespace Sagara.DermagaV2
         public const int DockRepairCount = 3;
         public const int MangroveCount = 4;
         public const int CoralSupplyCount = 3;
+        public const int FestivalFishCount = 3;
         private const int AllDebris = (1 << DebrisCount) - 1;
         private const int AllBranches = (1 << BranchCount) - 1;
         private const int AllDockRepairs = (1 << DockRepairCount) - 1;
@@ -62,6 +66,9 @@ namespace Sagara.DermagaV2
         [SerializeField] private NpcDialogue reportCoralSuppliesDialogue;
         [SerializeField] private NpcDialogue boardRestorationBoatDialogue;
         [SerializeField] private NpcDialogue coralRestoredDialogue;
+        [SerializeField] private NpcDialogue catchFestivalFishDialogue;
+        [SerializeField] private NpcDialogue reportFestivalFishDialogue;
+        [SerializeField] private NpcDialogue goToFestivalDialogue;
 
         private NpcDialogue introduction;
         private NpcDialogue activeDialogue;
@@ -73,6 +80,7 @@ namespace Sagara.DermagaV2
         private int repairedDock;
         private int plantedMangroves;
         private int collectedCoralSupplies;
+        private int festivalFishCaught;
         private readonly List<string> discoveredFish = new List<string>();
         private readonly List<string> discoveredCorals = new List<string>();
         private bool closingLineRead;
@@ -82,8 +90,7 @@ namespace Sagara.DermagaV2
 
         public DermagaQuestPhase Phase { get; private set; }
         public bool BeachCleanupAvailable => Phase != DermagaQuestPhase.MeetPakDarma;
-        public bool ShowQuest => BeachCleanupAvailable && Phase != DermagaQuestPhase.FishingUnlocked
-            && Phase != DermagaQuestPhase.CoralRestored;
+        public bool ShowQuest => BeachCleanupAvailable && Phase != DermagaQuestPhase.FishingUnlocked;
         internal FishingSession Fishing => fishing;
         internal bool FishingBusy => fishing.Busy;
         internal bool OverlayControlsHeld { get; set; }
@@ -121,7 +128,9 @@ namespace Sagara.DermagaV2
         public int MangrovesPlanted => CountCollected(plantedMangroves);
         public int SeedlingsRemaining => MangroveQuestAccepted ? MangroveCount - MangrovesPlanted : 0;
         public int CoralSuppliesCollected => CountCollected(collectedCoralSupplies);
-        public bool CoralJournalUnlocked => Phase == DermagaQuestPhase.CoralRestored;
+        public bool CoralJournalUnlocked => Phase >= DermagaQuestPhase.CoralRestored;
+        public int FestivalFishCaught => festivalFishCaught;
+        public bool FestivalUnlocked => Phase == DermagaQuestPhase.GoToFestival;
 
         private void Awake()
         {
@@ -142,6 +151,7 @@ namespace Sagara.DermagaV2
                 repairedDock = progress.repairMask;
                 plantedMangroves = progress.mangroveMask;
                 collectedCoralSupplies = progress.coralSupplyMask;
+                festivalFishCaught = progress.festivalFishCaught;
                 discoveredFish.AddRange(progress.discoveredFish);
                 discoveredCorals.AddRange(progress.discoveredCorals);
                 UseReturningPlayerDialogue();
@@ -220,6 +230,14 @@ namespace Sagara.DermagaV2
             {
                 Phase = DermagaQuestPhase.BoardRestorationBoat;
             }
+            else if (Phase == DermagaQuestPhase.CoralRestored && HasFinishedConversation(coralRestoredDialogue))
+            {
+                Phase = DermagaQuestPhase.CatchFestivalFish;
+            }
+            else if (Phase == DermagaQuestPhase.ReportFestivalFish && HasFinishedConversation(reportFestivalFishDialogue))
+            {
+                Phase = DermagaQuestPhase.GoToFestival;
+            }
 
             if (Phase != previousPhase)
             {
@@ -231,7 +249,10 @@ namespace Sagara.DermagaV2
                 SelectDialogue();
 
             if (!expeditionEscort && activeDialogue != introduction)
+            {
+                activeDialogue.transform.position = introduction.transform.position;
                 introduction.transform.rotation = activeDialogue.transform.rotation;
+            }
         }
 
         internal void RecordDebris(int slot)
@@ -359,6 +380,19 @@ namespace Sagara.DermagaV2
         internal bool HasDiscoveredFish(string id) => discoveredFish.Contains(id);
         internal bool HasDiscoveredCoral(string id) => discoveredCorals.Contains(id);
 
+        internal void RecordCoralDiscovery(string coralId)
+        {
+            if (!CoralJournalUnlocked)
+            {
+                return;
+            }
+
+            if (AddDiscovery(discoveredCorals, coralId))
+            {
+                SaveProgress();
+            }
+        }
+
         internal void RecordFishingDiscovery(string fishId, string coralId)
         {
             if (!FishingUnlocked)
@@ -370,6 +404,16 @@ namespace Sagara.DermagaV2
             if (CoralJournalUnlocked)
             {
                 changed |= AddDiscovery(discoveredCorals, coralId);
+            }
+
+            if (Phase == DermagaQuestPhase.CatchFestivalFish && festivalFishCaught < FestivalFishCount)
+            {
+                festivalFishCaught++;
+                if (festivalFishCaught >= FestivalFishCount)
+                {
+                    Phase = DermagaQuestPhase.ReportFestivalFish;
+                }
+                changed = true;
             }
 
             if (changed)
@@ -402,6 +446,7 @@ namespace Sagara.DermagaV2
                 repairMask = repairedDock,
                 mangroveMask = plantedMangroves,
                 coralSupplyMask = collectedCoralSupplies,
+                festivalFishCaught = festivalFishCaught,
                 discoveredFish = discoveredFish.ToArray(),
                 discoveredCorals = discoveredCorals.ToArray()
             });
@@ -507,6 +552,15 @@ namespace Sagara.DermagaV2
                 case DermagaQuestPhase.CoralRestored:
                     next = coralRestoredDialogue;
                     break;
+                case DermagaQuestPhase.CatchFestivalFish:
+                    next = catchFestivalFishDialogue ? catchFestivalFishDialogue : coralRestoredDialogue;
+                    break;
+                case DermagaQuestPhase.ReportFestivalFish:
+                    next = reportFestivalFishDialogue ? reportFestivalFishDialogue : coralRestoredDialogue;
+                    break;
+                case DermagaQuestPhase.GoToFestival:
+                    next = goToFestivalDialogue ? goToFestivalDialogue : coralRestoredDialogue;
+                    break;
                 default:
                     next = introduction;
                     break;
@@ -517,7 +571,8 @@ namespace Sagara.DermagaV2
 
             activeDialogue.enabled = false;
             next.enabled = !expeditionEscort;
-            next.transform.rotation = introduction.transform.rotation;
+            if (next != introduction)
+                next.transform.SetPositionAndRotation(introduction.transform.position, introduction.transform.rotation);
             activeDialogue = next;
         }
 

@@ -507,7 +507,8 @@ namespace Sagara.DermagaV2
             }
 
             questDiamond.MarkDirtyRepaint();
-            title.text = phase >= DermagaQuestPhase.CollectCoralSupplies ? "Terumbu yang Tumbuh"
+            title.text = phase >= DermagaQuestPhase.CoralRestored ? "Persiapan Festival"
+                : phase >= DermagaQuestPhase.CollectCoralSupplies ? "Terumbu yang Tumbuh"
                 : phase == DermagaQuestPhase.PlantMangroves || phase == DermagaQuestPhase.ReportMangroves
                     ? "Akar Kehidupan" : "Pesisir yang Pulih";
             objective.text = ObjectiveText(phase);
@@ -563,6 +564,14 @@ namespace Sagara.DermagaV2
                     return "Bicara dengan Pak Darma untuk ekspedisi";
                 case DermagaQuestPhase.BoardRestorationBoat:
                     return coral.WaitingForPakDarma ? "Ikuti Pak Darma ke perahu" : "Naik ke perahu restorasi";
+                case DermagaQuestPhase.CoralRestored:
+                    return "Bicara dengan Pak Darma tentang Festival Bahari";
+                case DermagaQuestPhase.CatchFestivalFish:
+                    return $"Pancing ikan untuk festival ({quest.FestivalFishCaught}/{DermagaIntroProgress.FestivalFishCount})";
+                case DermagaQuestPhase.ReportFestivalFish:
+                    return "Bawa hasil tangkapan ke Pak Darma";
+                case DermagaQuestPhase.GoToFestival:
+                    return "Pergi ke Desa Lembayung untuk Festival Bahari";
                 default:
                     return "Laporkan perkembangan ke Pak Darma";
             }
@@ -579,6 +588,8 @@ namespace Sagara.DermagaV2
                 case DermagaQuestPhase.FishingUnlocked:
                 case DermagaQuestPhase.ReportMangroves:
                 case DermagaQuestPhase.ReportCoralSupplies:
+                case DermagaQuestPhase.CoralRestored:
+                case DermagaQuestPhase.ReportFestivalFish:
                     return true;
                 default:
                     return false;

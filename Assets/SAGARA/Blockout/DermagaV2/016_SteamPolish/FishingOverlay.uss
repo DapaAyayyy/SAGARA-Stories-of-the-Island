@@ -588,56 +588,78 @@
     border-color: rgba(168, 224, 220, 0.48);
 }
 
-/* Tactile 3D Continue Button (Properly Spaced — Zero Overlap!) */
+/* Refined Coastal Hairline Continue Button (Cohesive Sea-Glass + Gold Rim, Zero Double-Pill Clutter) */
 .fish-continue-btn {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    min-height: 48px;
-    padding: 6px 22px 13px 24px;
+    height: 44px;
+    padding: 0px 22px 0px 14px;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0px;
-    background-image: url("UI3D/Button3D_Warm.png");
-    -unity-slice-scale: 0.50px;
     transition-property: scale, translate;
     transition-duration: 0.13s;
     transition-timing-function: ease-out;
 }
 
-.fish-continue-btn-legendary {
-    background-image: url("UI3D/Button3D_Gold.png");
+.fish-continue-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
 }
 
 .fish-continue-btn:hover {
-    scale: 1.07 1.07;
-    translate: 0px -3px;
+    scale: 1.04 1.04;
+    translate: 0px -2px;
 }
 
 .fish-continue-btn:active,
 .fish-continue-btn.sagara-ui-pressed {
-    scale: 0.93 0.93;
-    translate: 0px 3px;
-}
-
-.fish-continue-label {
-    font-size: 16px;
-    color: rgb(54, 42, 26);
-    margin: 0px 12px 0px 0px;
-    padding: 0px;
+    scale: 0.95 0.95;
+    translate: 0px 1px;
 }
 
 .fish-continue-key {
     font-size: 11px;
-    color: rgb(255, 252, 244);
-    background-color: rgb(36, 126, 118);
-    border-bottom-width: 2px;
-    border-bottom-color: rgb(22, 82, 78);
-    border-radius: 6px;
-    padding: 2px 9px;
+    letter-spacing: 0.6px;
+    color: rgb(255, 232, 162);
+    background-color: rgba(255, 248, 224, 0.09);
+    border-width: 1px;
+    border-color: rgba(255, 230, 158, 0.46);
+    border-radius: 5px;
+    padding: 2px 8px;
     margin: 0px;
+    text-shadow: 0px 1px 2px rgba(4, 14, 22, 0.85);
 }
 
-.fish-continue-btn-legendary .fish-continue-key {
-    background-color: rgb(146, 94, 18);
-    border-bottom-color: rgb(96, 58, 8);
+.fish-continue-divider {
+    width: 1px;
+    height: 16px;
+    background-color: rgba(255, 234, 174, 0.30);
+    margin: 0px 12px;
+    flex-shrink: 0;
+}
+
+.fish-continue-label {
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    color: rgb(255, 251, 238);
+    text-shadow: 0px 1px 3px rgba(4, 14, 22, 0.94);
+    margin: 0px 8px 0px 0px;
+    padding: 0px;
+}
+
+.fish-continue-chevron {
+    width: 8px;
+    height: 12px;
+    flex-shrink: 0;
+    transition-property: translate;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+
+.fish-continue-btn:hover .fish-continue-chevron {
+    translate: 2px 0px;
 }

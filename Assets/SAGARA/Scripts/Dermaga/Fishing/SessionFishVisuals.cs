@@ -58,6 +58,10 @@ namespace Sagara.Dermaga.Fishing
 
         public FishRarity ActiveRarity { get; private set; }
 
+        public System.Func<Transform, GameObject> CustomSpecimenFactory { get; set; }
+
+        public bool UsingCustomSpecimen { get; private set; }
+
         void OnEnable()
         {
             ApplyDebugMarkers();
@@ -124,6 +128,27 @@ namespace Sagara.Dermaga.Fishing
                 return;
             }
 
+            target = session.ActiveSpot.CastPosition;
+            target.y = waterHeight - .22f;
+            approach = target + new Vector3(2.1f, -.15f, 1.1f);
+
+            if (CustomSpecimenFactory != null)
+            {
+                fish = CustomSpecimenFactory(transform);
+                if (fish != null)
+                {
+                    UsingCustomSpecimen = true;
+                    ActiveFishId = null;
+                    ActiveRarity = session.Selected != null ? session.Selected.rarity : FishRarity.Common;
+                    fish.transform.position = target + new Vector3(0f, -0.18f, 0f);
+                    fish.transform.rotation = Quaternion.identity;
+                    fishAnimator = null;
+                    clock = 0;
+                    nextBubble = 0;
+                    return;
+                }
+            }
+
             var entry = catalog == null ? null : catalog.Find(session.Selected);
 
             if (entry == null || entry.prefab == null)
@@ -131,12 +156,9 @@ namespace Sagara.Dermaga.Fishing
                 return;
             }
 
+            UsingCustomSpecimen = false;
             ActiveFishId = session.Selected.fishId;
             ActiveRarity = session.Selected.rarity;
-
-            target = session.ActiveSpot.CastPosition;
-            target.y = waterHeight - .22f;
-            approach = target + new Vector3(2.1f, -.15f, 1.1f);
 
             fish = Instantiate(entry.prefab, approach, Quaternion.identity, transform);
             fish.name = "SessionFish_" + entry.displayName;
@@ -173,25 +195,32 @@ namespace Sagara.Dermaga.Fishing
             switch (observed)
             {
                 case FishingState.WaitingForBite:
-                    float p = Mathf.SmoothStep(0, 1, Mathf.Clamp01(phaseTime / 1.8f));
-                    next = Vector3.Lerp(approach, target, p) + new Vector3(
-                        0,
-                        Mathf.Sin(clock * 3) * .04f,
-                        Mathf.Sin(clock * 2) * .15f
-                    );
+                    if (UsingCustomSpecimen)
+                    {
+                        next = target + new Vector3(0f, -0.18f + Mathf.Sin(clock * 2.2f) * .03f, 0f);
+                    }
+                    else
+                    {
+                        float p = Mathf.SmoothStep(0, 1, Mathf.Clamp01(phaseTime / 1.8f));
+                        next = Vector3.Lerp(approach, target, p) + new Vector3(
+                            0,
+                            Mathf.Sin(clock * 3) * .04f,
+                            Mathf.Sin(clock * 2) * .15f
+                        );
+                    }
                     break;
                 case FishingState.BiteDetected:
                     next = target + new Vector3(
                         Mathf.Sin(clock * 10) * .08f,
-                        .1f,
+                        UsingCustomSpecimen ? -.02f : .1f,
                         Mathf.Cos(clock * 8) * .09f
                     );
                     break;
                 case FishingState.Minigame:
                     next = target + new Vector3(
-                        Mathf.Sin(clock * 3.5f) * .35f,
+                        Mathf.Sin(clock * 3.5f) * (UsingCustomSpecimen ? .18f : .35f),
                         Mathf.Sin(clock * 5) * .035f,
-                        Mathf.Cos(clock * 3.5f) * .35f
+                        Mathf.Cos(clock * 3.5f) * (UsingCustomSpecimen ? .18f : .35f)
                     );
                     break;
                 case FishingState.CatchSuccess:
@@ -231,7 +260,7 @@ namespace Sagara.Dermaga.Fishing
                     break;
             }
 
-            if (observed != FishingState.CatchSuccess)
+            if (observed != FishingState.CatchSuccess && !UsingCustomSpecimen)
             {
                 var heading = next - previous;
                 heading.y = 0;
@@ -304,6 +333,7 @@ namespace Sagara.Dermaga.Fishing
             fishAnimator = null;
             activeClip = null;
             ActiveFishId = null;
+            UsingCustomSpecimen = false;
         }
 
         void OnDisable()

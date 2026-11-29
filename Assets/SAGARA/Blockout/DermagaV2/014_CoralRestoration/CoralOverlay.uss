@@ -400,7 +400,7 @@
 .sagara-journal-shortcut {
     position: absolute;
     top: 20px;
-    right: 24px;
+    right: 76px;
     flex-direction: row;
     align-items: center;
     min-height: 48px;

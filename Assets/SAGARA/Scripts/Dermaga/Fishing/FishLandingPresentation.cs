@@ -103,7 +103,9 @@ namespace Sagara.Dermaga.Fishing
             animator = fish.GetComponentInChildren<Animator>();
             renderers = fish.GetComponentsInChildren<Renderer>();
 
-            side = Quaternion.Euler(0, 25, 90);
+            side = visuals != null && visuals.UsingCustomSpecimen
+                ? Quaternion.Euler(0, 25, 0)
+                : Quaternion.Euler(0, 25, 90);
             Stage = "Emerging";
             ResolveLanding();
         }
@@ -317,19 +319,34 @@ namespace Sagara.Dermaga.Fishing
                     Landed?.Invoke();
                 }
 
-                float t = Mathf.Clamp01((Elapsed - flightSeconds) / flopSeconds);
-                float pulse = Mathf.Sin(t * Mathf.PI * 6);
-                float envelope = (1 - t) * (1 - t);
-                fish.transform.rotation = side * Quaternion.Euler(
-                    pulse * 17 * envelope,
-                    0,
-                    Mathf.Sin(t * 25) * 9 * envelope
-                );
-                fish.transform.position = LandingPoint + new Vector3(
-                    Mathf.Sin(t * 18) * .055f * envelope,
-                    0,
-                    Mathf.Sin(t * 13) * .045f * envelope
-                );
+                bool customSpecimen = visuals != null && visuals.UsingCustomSpecimen;
+                float settleSeconds = customSpecimen ? .55f : flopSeconds;
+                float t = Mathf.Clamp01((Elapsed - flightSeconds) / settleSeconds);
+                if (customSpecimen)
+                {
+                    float settle = (1 - t) * (1 - t);
+                    fish.transform.rotation = side * Quaternion.Euler(
+                        Mathf.Sin(t * Mathf.PI * 2f) * 5f * settle,
+                        0,
+                        0
+                    );
+                    fish.transform.position = LandingPoint;
+                }
+                else
+                {
+                    float pulse = Mathf.Sin(t * Mathf.PI * 6);
+                    float envelope = (1 - t) * (1 - t);
+                    fish.transform.rotation = side * Quaternion.Euler(
+                        pulse * 17 * envelope,
+                        0,
+                        Mathf.Sin(t * 25) * 9 * envelope
+                    );
+                    fish.transform.position = LandingPoint + new Vector3(
+                        Mathf.Sin(t * 18) * .055f * envelope,
+                        0,
+                        Mathf.Sin(t * 13) * .045f * envelope
+                    );
+                }
                 // Three damped twists, supported by deck every frame; source skeletal Out_Of_Water adds body/tail motion.
                 Support();
 
