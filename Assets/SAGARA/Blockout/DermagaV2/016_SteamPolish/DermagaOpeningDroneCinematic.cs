@@ -46,16 +46,26 @@ namespace Sagara.DermagaV2
 
         public static bool IsPlaying { get; private set; }
         private static bool s_introPlayedThisSession;
+        private static bool s_forceOpeningDroneOnNextLoad;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSessionState()
         {
             IsPlaying = false;
             s_introPlayedThisSession = false;
+            s_forceOpeningDroneOnNextLoad = false;
+        }
+
+        /// <summary>Requests that the opening aerial drone flyover plays immediately on the next DermagaV2 scene load (e.g. from Main Menu Play).</summary>
+        public static void RequestOpeningDroneOnNextLoad()
+        {
+            s_forceOpeningDroneOnNextLoad = true;
+            s_introPlayedThisSession = false;
         }
 
         public bool ShouldPlayOpeningDrone =>
-            playOnFreshStart && !s_introPlayedThisSession && quest && quest.Phase == DermagaQuestPhase.MeetPakDarma;
+            !Sagara.MainMenu.MainMenuLiveEnvironment.IsMainMenuPreviewActive &&
+            (s_forceOpeningDroneOnNextLoad || (playOnFreshStart && !s_introPlayedThisSession && quest && quest.Phase == DermagaQuestPhase.MeetPakDarma));
 
         private struct DroneShot
         {
@@ -219,6 +229,7 @@ namespace Sagara.DermagaV2
         public void PlayIntroDrone()
         {
             if (IsPlaying) return;
+            s_forceOpeningDroneOnNextLoad = false;
             s_introPlayedThisSession = true;
             var shots = new DroneShot[]
             {

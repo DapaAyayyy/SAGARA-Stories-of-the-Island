@@ -52,7 +52,6 @@ namespace Sagara.DermagaV2
         [SerializeField] private UnityEngine.TextCore.Text.FontAsset displayFontAsset;
         [SerializeField] private UnityEngine.TextCore.Text.FontAsset bodyFontAsset;
         [SerializeField] private CoralRecord[] coralRecords = Array.Empty<CoralRecord>();
-        [SerializeField, Range(0f, 1f)] private float coralDiscoveryChance = .22f;
 
         [Header("Cozy Journal UI Icons")]
         [SerializeField] private Texture2D journalIcon;
@@ -74,6 +73,8 @@ namespace Sagara.DermagaV2
         private Modal modal;
         private DermagaCoralOverlay overlay;
         private LivingFishingView fishingView;
+        private SessionFishVisuals fishVisuals;
+        private CoralRecord activeCoralCatch;
         private bool suppliesVisible;
         private bool movementWasEnabled;
         private bool dialogueWasEnabled;
@@ -94,6 +95,7 @@ namespace Sagara.DermagaV2
 
         internal void RequestInteract() => uiInteractQueued = true;
 
+        internal CoralRecord ActiveCoralCatch => activeCoralCatch;
         internal bool WaitingForPakDarma => quest.Phase == DermagaQuestPhase.BoardRestorationBoat
             && !escort.HasArrived;
         public bool OverlayOpen => modal != Modal.None;
@@ -103,12 +105,15 @@ namespace Sagara.DermagaV2
         private void Awake()
         {
             fishingView = fishing.GetComponentInChildren<LivingFishingView>();
+            fishVisuals = fishing.GetComponentInChildren<SessionFishVisuals>();
+            if (!fishVisuals) fishVisuals = FindFirstObjectByType<SessionFishVisuals>();
             UpdateSupplyVisibility();
         }
 
         private void OnEnable()
         {
             fishing.ResultRecorded += RecordCatch;
+            fishing.StateChanged += OnFishingStateChanged;
         }
 
         private void Start()
@@ -141,6 +146,12 @@ namespace Sagara.DermagaV2
         private void OnDisable()
         {
             fishing.ResultRecorded -= RecordCatch;
+            fishing.StateChanged -= OnFishingStateChanged;
+            if (fishVisuals)
+            {
+                fishVisuals.CustomSpecimenFactory = null;
+            }
+            activeCoralCatch = null;
             if (sailingCoroutine != null)
             {
                 StopCoroutine(sailingCoroutine);
@@ -203,7 +214,7 @@ namespace Sagara.DermagaV2
             }
 
             bool canInteract = CanOpenOverlay();
-            overlay.SetJournalShortcut(canInteract && fishing.NearbySpot == null, quest.FishingUnlocked);
+            overlay.SetJournalShortcut(canInteract, quest.FishingUnlocked);
             if (!canInteract)
             {
                 return;
@@ -653,27 +664,110 @@ namespace Sagara.DermagaV2
             modal = Modal.None;
         }
 
+        private void OnFishingStateChanged(FishingState state)
+        {
+            if (state == FishingState.Casting)
+            {
+                activeCoralCatch = RollCoralCatch();
+                if (fishVisuals)
+                {
+                    CoralRecord selectedCoral = activeCoralCatch;
+                    fishVisuals.CustomSpecimenFactory = selectedCoral != null
+                        ? (Func<Transform, GameObject>)(parent => CreateWorldCoralSpecimen(selectedCoral, parent))
+                        : null;
+                }
+            }
+            else if (state == FishingState.Idle || state == FishingState.Cleanup)
+            {
+                activeCoralCatch = null;
+                if (fishVisuals)
+                {
+                    fishVisuals.CustomSpecimenFactory = null;
+                }
+            }
+        }
+
+        private CoralRecord RollCoralCatch()
+        {
+            if (!quest || !quest.CoralJournalUnlocked || coralRecords == null || coralRecords.Length == 0)
+            {
+                return null;
+            }
+
+            // Equal 50% Fish vs 50% Coral chance once coral restoration is complete.
+            if (discoveryRandom.NextDouble() >= 0.5)
+            {
+                return null;
+            }
+
+            // 1-to-1 rarity match with FishingSession.Selected (Common=0 .. Legendary=4).
+            int rarityIdx = fishing && fishing.Selected != null ? (int)fishing.Selected.rarity : 0;
+            return coralRecords[Mathf.Clamp(rarityIdx, 0, coralRecords.Length - 1)];
+        }
+
+        private GameObject CreateWorldCoralSpecimen(CoralRecord coral, Transform parent)
+        {
+            if (coral == null) return null;
+            Mesh mesh = DermagaCoralSpecimen.Build(coral.id, coral.accent);
+            if (!mesh) return null;
+
+            var go = new GameObject("SessionCoral_" + coral.displayName);
+            if (parent) go.transform.SetParent(parent, false);
+
+            var mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = mesh;
+
+            var mr = go.AddComponent<MeshRenderer>();
+            Shader sh = journalPreviewShader ? journalPreviewShader : Shader.Find("Universal Render Pipeline/Lit");
+            var mat = new Material(sh);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_UseVertexColor")) mat.SetFloat("_UseVertexColor", 1f);
+            if (mat.HasProperty("_SwayAmount")) mat.SetFloat("_SwayAmount",
+                coral.id == "seafan_coral_observation" || coral.id == "anemone_coral_observation" ? 0.85f : 0.25f);
+            if (mat.HasProperty("_SilhouetteMode")) mat.SetFloat("_SilhouetteMode", 0f);
+            mr.sharedMaterial = mat;
+
+            Bounds b = mesh.bounds;
+            float largest = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            float scale = 0.56f / Mathf.Max(0.05f, largest);
+            go.transform.localScale = Vector3.one * scale;
+
+            var cleaner = go.AddComponent<RuntimeSpecimenCleaner>();
+            cleaner.mesh = mesh;
+            cleaner.material = mat;
+            return go;
+        }
+
+        private sealed class RuntimeSpecimenCleaner : MonoBehaviour
+        {
+            public Mesh mesh;
+            public Material material;
+            private void OnDestroy()
+            {
+                if (mesh) Destroy(mesh);
+                if (material) Destroy(material);
+            }
+        }
+
         private void RecordCatch(FishingResult result)
         {
-            if (result == null || !result.success || !quest.FishingUnlocked
-                || Array.Find(fishing.configuration.rarities, entry => entry.fishId == result.fishId) == null)
+            if (result == null || !result.success || !quest.FishingUnlocked)
             {
                 return;
             }
 
-            string coralId = null;
-            if (quest.CoralJournalUnlocked && discoveryRandom.NextDouble() < coralDiscoveryChance)
+            if (activeCoralCatch != null)
             {
-                int unseen = 0;
-                foreach (CoralRecord entry in coralRecords)
-                {
-                    if (!quest.HasDiscoveredCoral(entry.id) && discoveryRandom.Next(++unseen) == 0)
-                    {
-                        coralId = entry.id;
-                    }
-                }
+                quest.RecordCoralDiscovery(activeCoralCatch.id);
+                return;
             }
-            quest.RecordFishingDiscovery(result.fishId, coralId);
+
+            if (Array.Find(fishing.configuration.rarities, entry => entry.fishId == result.fishId) == null)
+            {
+                return;
+            }
+
+            quest.RecordFishingDiscovery(result.fishId, null);
         }
     }
 }
