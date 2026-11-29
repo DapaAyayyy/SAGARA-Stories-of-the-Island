@@ -52,7 +52,6 @@ namespace Sagara.DermagaV2
         [SerializeField] private UnityEngine.TextCore.Text.FontAsset displayFontAsset;
         [SerializeField] private UnityEngine.TextCore.Text.FontAsset bodyFontAsset;
         [SerializeField] private CoralRecord[] coralRecords = Array.Empty<CoralRecord>();
-        [SerializeField, Range(0f, 1f)] private float coralDiscoveryChance = .22f;
 
         [Header("Cozy Journal UI Icons")]
         [SerializeField] private Texture2D journalIcon;
