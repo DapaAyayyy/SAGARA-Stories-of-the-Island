@@ -69343,7 +69343,7 @@ MonoBehaviour:
   fishing: {fileID: 0}
   dialogue: {fileID: 0}
   expedition: {fileID: 0}
-  bgmClip: {fileID: 8300000, guid: a9da248ea2b52a04281afcd59aa28571, type: 3}
+  bgmClip: {fileID: 8300000, guid: 36f56179c4f44be0b7e21bf7be5503a3, type: 3}
   bgmVolume: 0.42
   windAmbienceClip: {fileID: 8300000, guid: e265e379a9122c7419192de1a62d59fc, type: 3}
   birdCallClips: []

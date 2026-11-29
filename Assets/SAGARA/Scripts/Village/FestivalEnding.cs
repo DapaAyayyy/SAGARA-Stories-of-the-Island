@@ -170,15 +170,13 @@ public sealed class FestivalEnding : MonoBehaviour
         barTop = Bar(true);
         barBottom = Bar(false);
 
-        // Monolog MC di bagian bawah, di atas garis hitam bawah.
+        // Monolog MC di bagian bawah, di atas garis hitam bawah (tanpa nama, karena MC terlihat di layar).
         monologueBox = Box(container);
         monologueBox.style.position = Position.Absolute;
         monologueBox.style.left = Length.Percent(12);
         monologueBox.style.right = Length.Percent(12);
         monologueBox.style.bottom = Length.Percent(4);
         monologueBox.style.alignItems = Align.Center;
-        Label speaker = Text(monologueBox, "Sang Pemuda", 17, Gold, true);
-        speaker.style.marginBottom = 6;
         monologueText = Text(monologueBox, "", 26, new Color(1f, 0.98f, 0.92f), false);
         monologueText.style.unityTextAlign = TextAnchor.MiddleCenter;
         monologueText.style.whiteSpace = WhiteSpace.Normal;
