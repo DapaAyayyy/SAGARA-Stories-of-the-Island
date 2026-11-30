@@ -278,9 +278,13 @@ public sealed class VillageHud : MonoBehaviour
             return;
         }
 
-        // Kalau pemain kembali ke MainVillage biasa sebelum quest Dermaga selesai, jangan tampilkan quest desa lama!
-        if (Sagara.SceneTransitions.CoastalSceneCrossing.ReturnedFromDermagaBeforeFestival
-            || Sagara.DermagaV2.DermagaQuestSave.IsDermagaInProgressBeforeFestival())
+        QuestStatus sampah = QuestLog.StatusDari(QuestSampah);
+        QuestStatus kebun = QuestLog.StatusDari(QuestKebun);
+        bool mulaiDariRumah = QuestLog.StatusDari(QuestLog.IdSambutan) != QuestStatus.BelumDiambil;
+        bool kembaliDariDermaga = Sagara.SceneTransitions.CoastalSceneCrossing.ReturnedFromDermagaBeforeFestival;
+        // Gunakan progres Dermaga sebagai fallback ketika masuk tanpa alur pembuka rumah.
+        if (kembaliDariDermaga || (!mulaiDariRumah
+            && Sagara.DermagaV2.DermagaQuestSave.IsDermagaInProgressBeforeFestival()))
         {
             heading = string.Empty;
             goal = string.Empty;
@@ -288,12 +292,10 @@ public sealed class VillageHud : MonoBehaviour
             return;
         }
 
-        QuestStatus sampah = QuestLog.StatusDari(QuestSampah);
-        QuestStatus kebun = QuestLog.StatusDari(QuestKebun);
         if (sampah == QuestStatus.BelumDiambil)
         {
-            heading = "Selamat Datang Kembali";
-            goal = "Temui Bu Ratna di Balai Desa";
+            heading = QuestLog.JudulSambutan;
+            goal = QuestLog.TujuanSambutan;
             target = buRatna;
         }
         else if (sampah == QuestStatus.Aktif)

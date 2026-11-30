@@ -29,7 +29,7 @@ public sealed class NpcQuestStep
 /// Dipasang di NPC pemberi quest (Bu Ratna), di samping <see cref="NpcDialogue"/>.
 /// Berisi rangkaian quest yang dikerjakan berurutan:
 /// 1. Bersihkan Alun-Alun: kumpulkan 5 sampah di alun-alun.
-/// 2. Kebun untuk Desa: panen 3 wortel di kebun dekat rumah.
+/// 2. Panen Pertama: panen 20 wortel di kebun dekat rumah.
 /// Setelah semuanya selesai, Bu Ratna menyuruh pemain menemui Pak Darma di dermaga.
 ///
 /// Setiap kali diajak bicara, Bu Ratna memberi quest baru, mengingatkan progres,
@@ -73,12 +73,12 @@ public sealed class NpcQuest : MonoBehaviour
             tujuan = "Tanam, siram, lalu panen wortel di kebun dekat rumah.",
             pesanLapor = "Kembali ke Bu Ratna di Balai Desa.",
             jenis = QuestLog.JenisPanen,
-            target = 3,
+            target = 20,
             tawaranLines = new[]
             {
                 Line(NpcExpression.Ramah, "Ngomong-ngomong, kebunmu sudah lama sekali tidak dirawat, kan?"),
                 Line(NpcExpression.Serius, "Festival Bahari butuh bahan makanan dari kebun warga. Ambil penyiram di dekat sumur, tanam benih wortel, lalu siram."),
-                Line(NpcExpression.Ramah, "Kalau sudah panen 3 wortel, bawa ke sini, ya. Hasil panen pertamamu akan dipakai untuk festival."),
+                Line(NpcExpression.Ramah, "Kalau sudah panen 20 wortel, bawa ke sini, ya. Hasil panen pertamamu akan dipakai untuk festival."),
             },
             pengingatLines = new[]
             {
@@ -160,6 +160,10 @@ public sealed class NpcQuest : MonoBehaviour
         switch (QuestLog.StatusDari(step.id))
         {
             case QuestStatus.BelumDiambil:
+                if (step.id == "BersihkanAlunAlun")
+                {
+                    QuestLog.Selesaikan(QuestLog.IdSambutan);
+                }
                 MulaiQuest(step);
                 break;
             case QuestStatus.SiapDilaporkan:

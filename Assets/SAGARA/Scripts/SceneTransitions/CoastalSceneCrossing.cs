@@ -34,7 +34,7 @@ namespace Sagara.SceneTransitions
         private bool questLockState;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetTransfer()
+        internal static void ResetTransfer()
         {
             pendingScene = null;
             ReturnedFromDermagaBeforeFestival = false;

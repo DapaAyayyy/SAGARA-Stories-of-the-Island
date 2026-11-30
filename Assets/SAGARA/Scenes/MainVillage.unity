@@ -92478,7 +92478,7 @@ MonoBehaviour:
     tujuan: Tanam, siram, lalu panen wortel di kebun dekat rumah.
     pesanLapor: Kembali ke Bu Ratna di Balai Desa.
     jenis: Panen
-    target: 3
+    target: 20
     munculSaatAktif: {fileID: 0}
     tawaranLines:
     - expression: 0
@@ -92487,8 +92487,8 @@ MonoBehaviour:
       text: Festival Bahari butuh bahan makanan dari kebun warga. Ambil penyiram
         di dekat sumur, tanam benih wortel, lalu siram.
     - expression: 0
-      text: Kalau sudah panen 3 wortel, bawa ke sini, ya. Hasil panen pertamamu akan
-        dipakai untuk festival.
+      text: Kalau sudah panen 20 wortel, bawa ke sini, ya. Hasil panen pertamamu
+        akan dipakai untuk festival.
     pengingatLines:
     - expression: 0
       text: Hasil panenmu baru {0} dari {1}. Jangan lupa disiram, ya, supaya cepat

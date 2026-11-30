@@ -1,4 +1,5 @@
 using System;
+using Sagara.MainMenu;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -13,11 +14,12 @@ public sealed class PlayerWateringInteraction : MonoBehaviour
     [SerializeField] private GameObject wateringCanInHand;
     [SerializeField] private Transform spout;
     [SerializeField] private ParticleSystem waterDrops;
+    [SerializeField] private AudioSource wateringAudio;
     [SerializeField, Min(0.1f)] private float pickupDistance = 1.15f;
 
     public bool HasWateringCan { get; private set; }
     public bool IsBusy => action != WateringAction.None;
-    public bool CanPickUp => isActiveAndEnabled && !IsBusy && !HasWateringCan
+    public bool CanPickUp => QuestLog.KebunTerbuka && isActiveAndEnabled && !IsBusy && !HasWateringCan
         && wateringCanAtWell != null && wateringCanAtWell.activeInHierarchy
         && (wateringCanAtWell.transform.position - transform.position).sqrMagnitude
             <= pickupDistance * pickupDistance;
@@ -64,7 +66,7 @@ public sealed class PlayerWateringInteraction : MonoBehaviour
 
     public bool TryWater(FarmTile tile)
     {
-        if (IsBusy || !HasWateringCan || tile == null || tile.Crop == null
+        if (!QuestLog.KebunTerbuka || IsBusy || !HasWateringCan || tile == null || tile.Crop == null
             || tile.Crop.IsMature || tile.IsWatered || !CanAnimate(WateringTrigger))
         {
             return false;
@@ -95,6 +97,10 @@ public sealed class PlayerWateringInteraction : MonoBehaviour
         if (tile == null || !tile.TryWater()) return;
 
         EmitWater(tile);
+        float sfxVolume = SagaraGameSettings.SfxVolume;
+        if (wateringAudio != null && wateringAudio.clip != null && sfxVolume > 0f)
+            wateringAudio.PlayOneShot(wateringAudio.clip, sfxVolume);
+
         Feedback?.Invoke("Tanaman disiram. Tunggu sampai tahap berikutnya.");
     }
 

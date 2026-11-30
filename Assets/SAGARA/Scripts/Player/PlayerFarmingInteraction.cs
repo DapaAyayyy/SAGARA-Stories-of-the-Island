@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,8 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
     public string LastMessage { get; private set; } = string.Empty;
     public int LastActionFrame { get; private set; } = -1;
     public bool IsHarvesting { get; private set; }
+    public event Action Planted;
+    public event Action<CropDefinition, int> Harvested;
 
     private FarmTileHighlighter highlighter;
     private PlayerTrashInteraction trashInteraction;
@@ -26,7 +29,7 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
     private FarmTile pendingHarvest;
     private float harvestDeadline;
     private bool UsesWateringCan => wateringInteraction != null && wateringInteraction.isActiveAndEnabled;
-    private bool InteractionBlocked => IsHarvesting || SceneTransitionFade.IsTransitioning
+    private bool InteractionBlocked => !QuestLog.KebunTerbuka || IsHarvesting || SceneTransitionFade.IsTransitioning
         || (UsesWateringCan && wateringInteraction.IsBusy)
         || (trashInteraction != null && trashInteraction.isActiveAndEnabled
             && trashInteraction.HasInteractionPriority);
@@ -223,6 +226,7 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
         Inventory.AddHarvest(definition, amount);
         QuestLog.Laporkan(QuestLog.JenisPanen, amount);
         ReportAction("+" + amount + " " + definition.DisplayName + " masuk hasil panen.");
+        Harvested?.Invoke(definition, amount);
         return true;
     }
 
@@ -252,6 +256,7 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
             : UsesWateringCan && !wateringInteraction.HasWateringCan
                 ? definition.DisplayName + " ditanam. Ambil gembor di dekat sumur."
                 : definition.DisplayName + " ditanam. Siram untuk mulai tumbuh.";
+        if (planted) Planted?.Invoke();
         return planted;
     }
 

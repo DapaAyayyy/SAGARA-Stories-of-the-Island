@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UIImage = UnityEngine.UIElements.Image;
@@ -24,6 +25,7 @@ public sealed class NpcDialogueUI : MonoBehaviour
     private const string TeamFontClass = "farming-hud-root";
 
     [SerializeField] private PlayerNpcInteraction player;
+    [SerializeField] private bool scriptedOnly;
 
     [Header("Font kotak dialog")]
     [Tooltip("Font teks dialog (Nunito).")]
@@ -48,10 +50,14 @@ public sealed class NpcDialogueUI : MonoBehaviour
     private Label textLabel;
     private VisualElement nextMark;
     private VisualElement choicePanel;
+    private string scriptedSpeaker;
+    private string scriptedText;
+    private Texture2D scriptedPortrait;
+    private Action scriptedAdvance;
 
     private void OnEnable()
     {
-        if (player == null)
+        if (!scriptedOnly && player == null)
         {
             player = FindFirstObjectByType<PlayerNpcInteraction>();
         }
@@ -141,13 +147,20 @@ public sealed class NpcDialogueUI : MonoBehaviour
         nextMark.style.height = 40;
         box.Add(nextMark);
 
-        var hint = new Label("Esc: tutup");
-        hint.style.position = Position.Absolute;
-        hint.style.right = Length.Percent(13);
-        hint.style.bottom = 24;
-        hint.style.fontSize = 14;
-        hint.style.color = SoftInk;
-        box.Add(hint);
+        var nextHint = new Label("Esc: tutup");
+        nextHint.style.position = Position.Absolute;
+        nextHint.style.right = Length.Percent(13);
+        nextHint.style.bottom = 24;
+        nextHint.style.fontSize = 14;
+        nextHint.style.color = SoftInk;
+        if (scriptedOnly)
+        {
+            nextHint.text = "E · Lanjut";
+            nextMark.pickingMode = PickingMode.Position;
+            nextMark.RegisterCallback<ClickEvent>(_ => scriptedAdvance?.Invoke());
+            nextHint.RegisterCallback<ClickEvent>(_ => scriptedAdvance?.Invoke());
+        }
+        box.Add(nextHint);
 
         dialog.Add(portrait);
         dialog.Add(box);
@@ -249,8 +262,24 @@ public sealed class NpcDialogueUI : MonoBehaviour
 
     private void OnDisable()
     {
+        scriptedAdvance = null;
         container?.RemoveFromHierarchy();
         choiceLabels.Clear();
+    }
+
+    internal void ShowScriptedLine(string speaker, string text, Texture2D face, Action advance)
+    {
+        scriptedSpeaker = speaker;
+        scriptedText = text;
+        scriptedPortrait = face;
+        scriptedAdvance = advance;
+        Refresh();
+    }
+
+    internal void HideScriptedLine()
+    {
+        scriptedAdvance = null;
+        Refresh();
     }
 
     private void Update()
@@ -265,12 +294,22 @@ public sealed class NpcDialogueUI : MonoBehaviour
             return;
         }
 
+        EnsureAttached();
+
+        if (scriptedOnly)
+        {
+            promptRow.style.display = DisplayStyle.None;
+            choicePanel.style.display = DisplayStyle.None;
+            dialog.style.display = scriptedAdvance != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (scriptedAdvance != null)
+                RenderLine(scriptedSpeaker, string.Empty, scriptedText, scriptedPortrait, true);
+            return;
+        }
+
         if (player == null)
         {
             player = FindFirstObjectByType<PlayerNpcInteraction>();
         }
-
-        EnsureAttached();
 
         bool talking = player != null && player.IsTalking;
         bool showPrompt = player != null && !talking && player.Target != null;
@@ -289,21 +328,25 @@ public sealed class NpcDialogueUI : MonoBehaviour
 
         NpcDialogue npc = player.Speaker;
         NpcDialogueLine line = player.CurrentLine;
-        nameLabel.text = npc.DisplayName;
-        roleLabel.text = npc.Role;
-        roleLabel.style.display = string.IsNullOrEmpty(npc.Role) ? DisplayStyle.None : DisplayStyle.Flex;
-        textLabel.text = player.VisibleText;
-
         Texture2D face = line != null ? npc.GetPortrait(line.expression) : null;
+        RenderLine(npc.DisplayName, npc.Role, player.VisibleText, face,
+            !player.IsChoosing && player.IsLineComplete);
+        RefreshChoices();
+    }
+
+    private void RenderLine(string speaker, string role, string text, Texture2D face, bool showNext)
+    {
+        nameLabel.text = speaker;
+        roleLabel.text = role;
+        roleLabel.style.display = string.IsNullOrEmpty(role) ? DisplayStyle.None : DisplayStyle.Flex;
+        textLabel.text = text;
+
         float viewH = container.layout.height > 10f ? container.layout.height : 720f;
         Sagara.Village.Festival.PortraitFramingUtility.ApplyNormalDialoguePortrait(portrait, face, viewH, 0.28f, 4.2f);
 
         // Segitiga hijau memantul pelan saat kalimat sudah selesai diketik (tidak saat memilih).
-        bool showNext = !player.IsChoosing && player.IsLineComplete;
         nextMark.style.opacity = showNext ? 1f : 0f;
         nextMark.style.translate = new Translate(0, Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * -6f);
-
-        RefreshChoices();
     }
 
     private void RefreshChoices()

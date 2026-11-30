@@ -32,6 +32,7 @@ public sealed class InfoBoardUI : MonoBehaviour
     private const string TeamFontClass = "farming-hud-root";
 
     [SerializeField] private PlayerInfoBoardInteraction player;
+    [SerializeField] private bool invitationOnly;
 
     [Header("Kop dan tanda tangan surat")]
     [SerializeField] private string kopSurat = "PEMERINTAH DESA LEMBAYUNG";
@@ -55,13 +56,15 @@ public sealed class InfoBoardUI : MonoBehaviour
     private Label subjectLabel;
     private VisualElement list;
     private InfoBoard shownBoard;
+    private Label invitationBody;
+    private Action closeInvitation;
     private bool isFestivalScene;
     private float openTime;
     private float boardVis;
 
     private void OnEnable()
     {
-        if (player == null)
+        if (!invitationOnly && player == null)
         {
             player = FindFirstObjectByType<PlayerInfoBoardInteraction>();
         }
@@ -99,10 +102,20 @@ public sealed class InfoBoardUI : MonoBehaviour
         scrim.style.backgroundColor = new Color(0.03f, 0.05f, 0.08f, 0.62f);
 
         column = new VisualElement { pickingMode = PickingMode.Ignore };
-        column.style.width = Length.Percent(isFestivalScene ? 72f : 64f);
-        column.style.minWidth = 780;
-        column.style.maxWidth = 1040;
-        column.Add(BuildBoard());
+        if (invitationOnly)
+        {
+            column.style.width = Length.Percent(88f);
+            column.style.maxWidth = 650;
+            column.style.flexShrink = 0;
+            column.Add(BuildPaper("SURAT UNDANGAN"));
+        }
+        else
+        {
+            column.style.width = Length.Percent(isFestivalScene ? 72f : 64f);
+            column.style.minWidth = 780;
+            column.style.maxWidth = 1040;
+            column.Add(BuildBoard());
+        }
         column.Add(BuildCloseHint());
 
         container.Add(scrim);
@@ -118,6 +131,23 @@ public sealed class InfoBoardUI : MonoBehaviour
     {
         container?.RemoveFromHierarchy();
         shownBoard = null;
+        closeInvitation = null;
+    }
+
+    internal void ShowInvitation(string subject, string body, Action close)
+    {
+        subjectLabel.text = subject;
+        invitationBody.text = body;
+        closeInvitation = close;
+        openTime = Time.unscaledTime;
+        Refresh();
+    }
+
+    internal void HideInvitation()
+    {
+        closeInvitation = null;
+        boardVis = 0f;
+        if (container != null) Refresh();
     }
 
     private void Update()
@@ -143,9 +173,16 @@ public sealed class InfoBoardUI : MonoBehaviour
     private void Refresh()
     {
         if (container == null) return;
-        if (player == null) player = FindFirstObjectByType<PlayerInfoBoardInteraction>();
-
         EnsureAttached();
+
+        if (invitationOnly)
+        {
+            promptRow.style.display = DisplayStyle.None;
+            Animate(closeInvitation != null);
+            return;
+        }
+
+        if (player == null) player = FindFirstObjectByType<PlayerInfoBoardInteraction>();
 
         bool reading = player != null && player.IsReading;
         string promptText = reading || player == null || VillageHud.Active ? string.Empty : player.ActionPrompt;
@@ -215,7 +252,7 @@ public sealed class InfoBoardUI : MonoBehaviour
         return board;
     }
 
-    private VisualElement BuildPaper()
+    private VisualElement BuildPaper(string headingText = "PENGUMUMAN")
     {
         paperWrap = new VisualElement { pickingMode = PickingMode.Ignore };
         paperWrap.style.marginLeft = 6;
@@ -248,7 +285,7 @@ public sealed class InfoBoardUI : MonoBehaviour
         rule.generateVisualContent += DrawKopRule;
         paper.Add(rule);
 
-        var heading = MakeLabel("PENGUMUMAN", 17, Ink, TextAnchor.MiddleCenter);
+        var heading = MakeLabel(headingText, 17, Ink, TextAnchor.MiddleCenter);
         heading.style.alignSelf = Align.Center;
         heading.style.letterSpacing = 2.5f;
         heading.style.borderBottomWidth = 2;
@@ -264,6 +301,12 @@ public sealed class InfoBoardUI : MonoBehaviour
 
         list = new VisualElement { pickingMode = PickingMode.Ignore };
         paper.Add(list);
+        if (invitationOnly)
+        {
+            invitationBody = MakeLabel(string.Empty, 17, Ink, TextAnchor.UpperLeft);
+            invitationBody.style.whiteSpace = WhiteSpace.Normal;
+            list.Add(invitationBody);
+        }
 
         paper.Add(BuildSignature());
         paperWrap.Add(paper);
@@ -588,6 +631,11 @@ public sealed class InfoBoardUI : MonoBehaviour
         text.style.color = new Color(1f, 0.96f, 0.88f);
         text.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 2f, color = new Color(0f, 0f, 0f, 0.8f) };
         row.Add(text);
+        if (invitationOnly)
+        {
+            row.pickingMode = PickingMode.Position;
+            row.RegisterCallback<ClickEvent>(_ => closeInvitation?.Invoke());
+        }
         return row;
     }
 
@@ -637,9 +685,12 @@ public sealed class InfoBoardUI : MonoBehaviour
         paperWrap.style.translate = new Translate(0f, (1f - k) * -10f, 0f);
         paperWrap.style.rotate = new Rotate(-0.5f * k);
 
-        float k2 = EaseOut(Mathf.Clamp01((Time.unscaledTime - openTime - 0.18f) / 0.35f));
-        sideColumn.style.opacity = k2;
-        sideColumn.style.translate = new Translate((1f - k2) * 14f, 0f, 0f);
+        if (sideColumn != null)
+        {
+            float k2 = EaseOut(Mathf.Clamp01((Time.unscaledTime - openTime - 0.18f) / 0.35f));
+            sideColumn.style.opacity = k2;
+            sideColumn.style.translate = new Translate((1f - k2) * 14f, 0f, 0f);
+        }
     }
 
     private static float EaseOut(float t) => 1f - Mathf.Pow(1f - t, 3f);

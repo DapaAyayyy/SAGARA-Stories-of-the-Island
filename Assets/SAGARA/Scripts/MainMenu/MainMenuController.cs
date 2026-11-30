@@ -26,7 +26,8 @@ namespace Sagara.MainMenu
     [RequireComponent(typeof(UIDocument))]
     public sealed class MainMenuController : MonoBehaviour
     {
-        public const string DefaultGameplayScenePath = "Assets/SAGARA/Scenes/DermagaV2.unity";
+        public const string DefaultGameplayScenePath = "Assets/SAGARA/Scenes/RumahDanKebun.unity";
+        private const string DermagaScenePath = "Assets/SAGARA/Scenes/DermagaV2.unity";
 
         [Header("Scene & Media")]
         [SerializeField] private VideoPlayer backgroundVideo;
@@ -40,7 +41,7 @@ namespace Sagara.MainMenu
 
         [Header("Gameplay Entry (Easily Swappable For Future Maps)")]
         [SerializeField] private string startGameplayScenePath = DefaultGameplayScenePath;
-        [SerializeField] private bool triggerDermagaOpeningDrone = true;
+        [SerializeField] private bool triggerDermagaOpeningDrone;
         [SerializeField] private float loadingScreenSeconds = 4.5f;
         [SerializeField] private string versionLabel = "Ver. 0.1";
 
@@ -771,7 +772,7 @@ namespace Sagara.MainMenu
             if (menuAudio) menuAudio.SetFadeOut();
 
             if (triggerDermagaOpeningDrone &&
-                string.Equals(startGameplayScenePath, DefaultGameplayScenePath, StringComparison.OrdinalIgnoreCase))
+                string.Equals(startGameplayScenePath, DermagaScenePath, StringComparison.OrdinalIgnoreCase))
             {
                 DermagaOpeningDroneCinematic.RequestOpeningDroneOnNextLoad();
             }
@@ -792,7 +793,12 @@ namespace Sagara.MainMenu
             }
 
             bool started = SagaraSceneTransition.LoadScene(startGameplayScenePath, minLoadingSeconds: loadingScreenSeconds);
-            if (!started)
+            if (started)
+            {
+                QuestLog.ResetUntukPermainanBaru();
+                CoastalSceneCrossing.ResetTransfer();
+            }
+            else
             {
                 isTransitioning = false;
                 if (leftStageGroup != null)

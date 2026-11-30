@@ -54,6 +54,10 @@ public static class QuestLog
 {
     public const string JenisSampah = "Sampah";
     public const string JenisPanen = "Panen";
+    internal const string IdSambutan = "SelamatDatangKembali";
+    internal const string JudulSambutan = "Selamat Datang Kembali";
+    internal const string TujuanSambutan = "Temui Bu Ratna di Balai Desa";
+    internal const string TujuanLaporPanen = "Serahkan hasil panen ke Bu Ratna";
 
     private static readonly List<QuestData> daftar = new List<QuestData>();
 
@@ -61,6 +65,8 @@ public static class QuestLog
     public static event Action Berubah;
 
     public static IReadOnlyList<QuestData> Semua => daftar;
+
+    internal static bool KebunTerbuka => StatusDari("KebunUntukDesa") != QuestStatus.BelumDiambil;
 
     public static QuestData Cari(string id) => daftar.Find(q => q.Id == id);
 
@@ -132,6 +138,12 @@ public static class QuestLog
 
         quest.Progres = quest.Target;
         quest.Status = QuestStatus.Selesai;
+        Berubah?.Invoke();
+    }
+
+    internal static void ResetUntukPermainanBaru()
+    {
+        daftar.Clear();
         Berubah?.Invoke();
     }
 
