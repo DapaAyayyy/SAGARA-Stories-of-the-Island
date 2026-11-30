@@ -890,63 +890,90 @@ namespace Sagara.DermagaV2
             fadeVeil.style.opacity = 0f;
             root.Add(fadeVeil);
 
-            // Smooth Floating Coastal Subtitle Card (zero AI-slop box!)
+            // Subtle borderless bottom cinematic fade so pure white text stays crisp over sunlit underwater reef
+            var bottomScrim = new VisualElement { pickingMode = PickingMode.Ignore };
+            bottomScrim.style.position = Position.Absolute;
+            bottomScrim.style.left = 0;
+            bottomScrim.style.right = 0;
+            bottomScrim.style.bottom = 0;
+            bottomScrim.style.height = 188;
+            bottomScrim.generateVisualContent += DrawBottomFadeScrim;
+            root.Add(bottomScrim);
+
+            // Clean pure white + transparent floating subtitle (zero boxy dark card or gold borders)
             subtitleCard = new VisualElement { pickingMode = PickingMode.Ignore };
             subtitleCard.style.position = Position.Absolute;
-            subtitleCard.style.bottom = 32;
+            subtitleCard.style.bottom = 34;
             subtitleCard.style.alignSelf = Align.Center;
-            subtitleCard.style.maxWidth = 760;
+            subtitleCard.style.maxWidth = 780;
             subtitleCard.style.alignItems = Align.Center;
-            subtitleCard.style.paddingLeft = 34;
-            subtitleCard.style.paddingRight = 34;
-            subtitleCard.style.paddingTop = 14;
-            subtitleCard.style.paddingBottom = 16;
-            subtitleCard.style.backgroundColor = new Color(0.04f, 0.16f, 0.22f, 0.86f);
-            subtitleCard.style.borderTopLeftRadius = 22;
-            subtitleCard.style.borderTopRightRadius = 22;
-            subtitleCard.style.borderBottomLeftRadius = 22;
-            subtitleCard.style.borderBottomRightRadius = 22;
-            var rim = new Color(1f, 0.93f, 0.74f, 0.46f);
-            subtitleCard.style.borderTopWidth = 1.4f;
-            subtitleCard.style.borderBottomWidth = 1.4f;
-            subtitleCard.style.borderLeftWidth = 1.4f;
-            subtitleCard.style.borderRightWidth = 1.4f;
-            subtitleCard.style.borderTopColor = rim;
-            subtitleCard.style.borderBottomColor = rim;
-            subtitleCard.style.borderLeftColor = rim;
-            subtitleCard.style.borderRightColor = rim;
+            subtitleCard.style.paddingLeft = 28;
+            subtitleCard.style.paddingRight = 28;
+            subtitleCard.style.paddingTop = 10;
+            subtitleCard.style.paddingBottom = 10;
+            subtitleCard.style.backgroundColor = new Color(1f, 1f, 1f, 0f);
             root.Add(subtitleCard);
 
             speakerLabel = new Label("Pak Darma") { pickingMode = PickingMode.Ignore };
             ApplyFont(speakerLabel, display: true);
             speakerLabel.style.fontSize = 12;
-            speakerLabel.style.letterSpacing = 2.0f;
-            speakerLabel.style.color = new Color(1f, 0.86f, 0.44f, 1f);
-            speakerLabel.style.marginBottom = 4;
+            speakerLabel.style.letterSpacing = 2.6f;
+            speakerLabel.style.color = new Color(1f, 1f, 1f, 0.80f);
+            speakerLabel.style.marginBottom = 5;
+            speakerLabel.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 4f, color = new Color(0f, 0f, 0f, 0.55f) };
             subtitleCard.Add(speakerLabel);
+
+            var accentRule = new VisualElement { pickingMode = PickingMode.Ignore };
+            accentRule.style.width = 34;
+            accentRule.style.height = 1;
+            accentRule.style.backgroundColor = new Color(1f, 1f, 1f, 0.45f);
+            accentRule.style.marginBottom = 7;
+            subtitleCard.Add(accentRule);
 
             lineLabel = new Label("") { pickingMode = PickingMode.Ignore };
             ApplyFont(lineLabel, display: false);
             lineLabel.style.fontSize = 19;
             lineLabel.style.whiteSpace = WhiteSpace.Normal;
-            lineLabel.style.color = new Color(0.99f, 0.97f, 0.91f, 1f);
+            lineLabel.style.color = new Color(1f, 1f, 1f, 0.98f);
             lineLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+            lineLabel.style.textShadow = new TextShadow { offset = new Vector2(0f, 2f), blurRadius = 6f, color = new Color(0f, 0f, 0f, 0.62f) };
             subtitleCard.Add(lineLabel);
 
-            // Bottom-right sleek floating action pills ([E] Lanjut + [Esc] Lewati)
+            // Bottom-right minimal white + transparent prompts ([E] Lanjut + [Esc] Lewati)
             var btnRow = new VisualElement { pickingMode = PickingMode.Ignore };
             btnRow.style.position = Position.Absolute;
-            btnRow.style.right = 26;
+            btnRow.style.right = 28;
             btnRow.style.bottom = 26;
             btnRow.style.flexDirection = FlexDirection.Row;
             root.Add(btnRow);
 
             nextButton = MakePillButton("E", "Lanjut", () => advanceRequested = true, isPrimary: true);
-            nextButton.style.marginRight = 10;
+            nextButton.style.marginRight = 14;
             btnRow.Add(nextButton);
 
             skipButton = MakePillButton("Esc", "Lewati", () => skipRequested = true, isPrimary: false);
             btnRow.Add(skipButton);
+        }
+
+        private static void DrawBottomFadeScrim(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 10f || r.height < 10f) return;
+            var mesh = ctx.Allocate(6, 12);
+            var top = new Color32(10, 18, 22, 0);
+            var mid = new Color32(10, 18, 22, 46);
+            var bot = new Color32(10, 18, 22, 122);
+            float my = r.height * 0.45f;
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, 0f, Vertex.nearZ), tint = top });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, 0f, Vertex.nearZ), tint = top });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, my, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, my, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, r.height, Vertex.nearZ), tint = bot });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, r.height, Vertex.nearZ), tint = bot });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(3);
+            mesh.SetNextIndex(0); mesh.SetNextIndex(3); mesh.SetNextIndex(2);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(3); mesh.SetNextIndex(5);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(5); mesh.SetNextIndex(4);
         }
 
         private Button MakePillButton(string key, string label, Action onClick, bool isPrimary)
@@ -954,38 +981,52 @@ namespace Sagara.DermagaV2
             var btn = new Button(onClick) { text = "", focusable = false };
             btn.style.flexDirection = FlexDirection.Row;
             btn.style.alignItems = Align.Center;
-            btn.style.paddingLeft = 12;
-            btn.style.paddingRight = 15;
+            btn.style.paddingLeft = 10;
+            btn.style.paddingRight = 10;
             btn.style.paddingTop = 6;
             btn.style.paddingBottom = 6;
-            btn.style.borderTopLeftRadius = 16;
-            btn.style.borderTopRightRadius = 16;
-            btn.style.borderBottomLeftRadius = 16;
-            btn.style.borderBottomRightRadius = 16;
-            btn.style.backgroundColor = isPrimary
-                ? new Color(0.14f, 0.50f, 0.48f, 0.92f)
-                : new Color(0.06f, 0.19f, 0.25f, 0.80f);
-            var rim = new Color(1f, 0.93f, 0.74f, isPrimary ? 0.65f : 0.40f);
-            btn.style.borderTopWidth = 1.2f;
-            btn.style.borderBottomWidth = 1.2f;
-            btn.style.borderLeftWidth = 1.2f;
-            btn.style.borderRightWidth = 1.2f;
-            btn.style.borderTopColor = rim;
-            btn.style.borderBottomColor = rim;
-            btn.style.borderLeftColor = rim;
-            btn.style.borderRightColor = rim;
+            btn.style.borderTopLeftRadius = 8;
+            btn.style.borderTopRightRadius = 8;
+            btn.style.borderBottomLeftRadius = 8;
+            btn.style.borderBottomRightRadius = 8;
+            btn.style.backgroundColor = new Color(1f, 1f, 1f, 0f);
+            btn.style.borderTopWidth = 0f;
+            btn.style.borderBottomWidth = 0f;
+            btn.style.borderLeftWidth = 0f;
+            btn.style.borderRightWidth = 0f;
+            btn.RegisterCallback<PointerEnterEvent>(_ => { btn.style.backgroundColor = new Color(1f, 1f, 1f, 0.14f); DermagaUiAudio.PlayHover(); });
+            btn.RegisterCallback<PointerLeaveEvent>(_ => btn.style.backgroundColor = new Color(1f, 1f, 1f, 0f));
 
             var k = new Label(key) { pickingMode = PickingMode.Ignore };
             ApplyFont(k, display: true);
             k.style.fontSize = 11;
-            k.style.color = new Color(1f, 0.88f, 0.50f, 1f);
-            k.style.marginRight = 7;
+            k.style.color = new Color(1f, 1f, 1f, 0.98f);
+            k.style.backgroundColor = new Color(1f, 1f, 1f, isPrimary ? 0.22f : 0.14f);
+            k.style.paddingLeft = 7;
+            k.style.paddingRight = 7;
+            k.style.paddingTop = 2;
+            k.style.paddingBottom = 2;
+            k.style.borderTopLeftRadius = 5;
+            k.style.borderTopRightRadius = 5;
+            k.style.borderBottomLeftRadius = 5;
+            k.style.borderBottomRightRadius = 5;
+            var keyRim = new Color(1f, 1f, 1f, isPrimary ? 0.80f : 0.62f);
+            k.style.borderTopWidth = 1f;
+            k.style.borderBottomWidth = 1.6f;
+            k.style.borderLeftWidth = 1f;
+            k.style.borderRightWidth = 1f;
+            k.style.borderTopColor = keyRim;
+            k.style.borderBottomColor = keyRim;
+            k.style.borderLeftColor = keyRim;
+            k.style.borderRightColor = keyRim;
+            k.style.marginRight = 8;
             btn.Add(k);
 
             var l = new Label(label) { pickingMode = PickingMode.Ignore };
             ApplyFont(l, display: true);
-            l.style.fontSize = 12;
-            l.style.color = new Color(0.99f, 0.97f, 0.91f, 1f);
+            l.style.fontSize = 13;
+            l.style.color = new Color(1f, 1f, 1f, isPrimary ? 0.98f : 0.86f);
+            l.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 4f, color = new Color(0f, 0f, 0f, 0.55f) };
             btn.Add(l);
             return btn;
         }

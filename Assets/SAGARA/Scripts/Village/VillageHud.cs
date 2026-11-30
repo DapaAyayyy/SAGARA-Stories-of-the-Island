@@ -82,7 +82,7 @@ public sealed class VillageHud : MonoBehaviour
     private VisualElement npcMarker;
     private VisualElement npcMarkerCanvas;
 
-    private enum ActionKind { None, Trash, Npc, Board }
+    private enum ActionKind { None, Festival, Trash, Npc, Board }
 
     private ActionKind currentAction;
     private bool actionIsQuestStyle;
@@ -116,8 +116,9 @@ public sealed class VillageHud : MonoBehaviour
             container.style.unityFontDefinition = FontDefinition.FromSDFFont(bodyFontAsset);
         }
 
-        // Kiri atas: minimap + tracker quest.
+        // Kiri atas: minimap + tracker quest (mengikuti safe area seperti DermagaCleanupHud).
         var sidebar = Element(container, "coast-sidebar");
+        container.RegisterCallback<GeometryChangedEvent>(change => PlaceSidebar(sidebar, change.newRect));
         minimap = new VillageMinimap(sidebar, minimapArtwork, mapCenter, mapSpan, minimapVisibleSpan, landmarks);
         tracker = Element(sidebar, "coast-tracker");
         var scrim = Element(tracker, "coast-tracker-scrim");
@@ -131,10 +132,10 @@ public sealed class VillageHud : MonoBehaviour
         objective = Text(tracker, "coast-quest-objective", "", true);
         trackerDistance = Text(tracker, "coast-quest-distance", "", true);
 
-        // Prompt [E]: keycap 3D + panah + pill berisi ikon dan tulisan.
+        // Prompt [E]: keycap 3D + panah + pill berisi ikon dan tulisan (100% identik dengan DermagaCleanupHud).
         actionButton = new Button(OnActionClicked) { text = "", focusable = false };
         actionButton.AddToClassList("coast-action");
-        actionButton.RegisterCallback<PointerEnterEvent>(_ => actionHovered = true);
+        actionButton.RegisterCallback<PointerEnterEvent>(_ => { actionHovered = true; Sagara.DermagaV2.DermagaUiAudio.PlayHover(); });
         actionButton.RegisterCallback<PointerLeaveEvent>(_ => actionHovered = false);
         actionButton.RegisterCallback<PointerDownEvent>(_ => TriggerPressAnimation());
         container.Add(actionButton);
@@ -247,15 +248,43 @@ public sealed class VillageHud : MonoBehaviour
         noticeUntil = Time.unscaledTime + 3f;
     }
 
+    public void ShowNotice(string text, float duration = 3.5f)
+    {
+        if (noticeLabel == null || string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        noticeLabel.text = text;
+        noticeUntil = Time.unscaledTime + Mathf.Max(1.2f, duration);
+    }
+
     /// <summary>Judul, tujuan, dan target quest yang sedang berjalan di desa.</summary>
     private void CurrentObjective(out string heading, out string goal, out Transform target)
     {
         if (festivalMode)
         {
+            var flow = Sagara.Village.Festival.FestivalFlowController.Active;
+            if (flow != null)
+            {
+                flow.GetCurrentObjective(out heading, out goal, out target);
+                return;
+            }
+
             bool heard = buRatnaDialogue && buRatnaDialogue.TimesTalked > 0;
             heading = "Malam Penuh Kebahagiaan";
             goal = heard ? "Nikmati Festival Bahari" : "Temui Bu Ratna di teras Balai Desa";
             target = heard ? null : buRatna;
+            return;
+        }
+
+        // Kalau pemain kembali ke MainVillage biasa sebelum quest Dermaga selesai, jangan tampilkan quest desa lama!
+        if (Sagara.SceneTransitions.CoastalSceneCrossing.ReturnedFromDermagaBeforeFestival
+            || Sagara.DermagaV2.DermagaQuestSave.IsDermagaInProgressBeforeFestival())
+        {
+            heading = string.Empty;
+            goal = string.Empty;
+            target = null;
             return;
         }
 
@@ -338,6 +367,17 @@ public sealed class VillageHud : MonoBehaviour
         icon = pickupHandIcon;
         actionIsQuestStyle = false;
 
+        var flow = Sagara.Village.Festival.FestivalFlowController.Active;
+        Transform playerTr = npcInteraction ? npcInteraction.transform : null;
+        if (festivalMode && flow != null && playerTr && flow.TryGetCustomAction(playerTr, out string festLabel, out bool festQuest))
+        {
+            kind = ActionKind.Festival;
+            label = festLabel;
+            actionIsQuestStyle = festQuest;
+            icon = actionIsQuestStyle && questTalkIcon ? questTalkIcon : talkBubbleIcon;
+            return;
+        }
+
         if (trashInteraction && trashInteraction.isActiveAndEnabled && trashInteraction.Target != null)
         {
             kind = ActionKind.Trash;
@@ -355,7 +395,7 @@ public sealed class VillageHud : MonoBehaviour
         {
             kind = ActionKind.Board;
             label = "Baca Papan Informasi";
-            icon = infoIcon;
+            icon = talkBubbleIcon ? talkBubbleIcon : infoIcon;
         }
     }
 
@@ -376,6 +416,9 @@ public sealed class VillageHud : MonoBehaviour
         TriggerPressAnimation();
         switch (currentAction)
         {
+            case ActionKind.Festival:
+                Sagara.Village.Festival.FestivalFlowController.Active?.TryTriggerCustomAction();
+                break;
             case ActionKind.Trash:
                 trashInteraction.TryPickupTarget();
                 break;
@@ -393,6 +436,7 @@ public sealed class VillageHud : MonoBehaviour
         actionPressTimer = 0.24f;
         actionRipplePhase = 0f;
         actionSweepPhase = 0f;
+        Sagara.DermagaV2.DermagaUiAudio.PlayClick();
     }
 
     // ------------------------------------------------------------------ update
@@ -419,9 +463,12 @@ public sealed class VillageHud : MonoBehaviour
         }
 
         float dt = Time.unscaledDeltaTime;
+        var flow = Sagara.Village.Festival.FestivalFlowController.Active;
+        bool flowBusy = flow != null && flow.IsSequenceActive;
+        bool endingPlaying = FestivalEnding.IsAnyPlaying;
         bool talking = npcInteraction && npcInteraction.IsTalking;
         bool reading = boardInteraction && boardInteraction.IsReading;
-        bool busy = talking || reading;
+        bool busy = talking || reading || endingPlaying || flowBusy;
 
         // Kotak dialog Bu Ratna hanya dinyalakan saat bicara (prompt lamanya diganti prompt HUD ini).
         if (dialogueView && dialogueView.enabled != talking)
@@ -434,23 +481,25 @@ public sealed class VillageHud : MonoBehaviour
 
         CurrentObjective(out string heading, out string goal, out Transform target);
         currentTarget = target;
-        Visible(tracker, !busy);
+        bool hasQuest = !string.IsNullOrEmpty(heading);
+        Visible(tracker, !busy && hasQuest);
         title.text = heading;
         objective.text = goal;
         questDiamond.MarkDirtyRepaint();
 
         Transform player = npcInteraction ? npcInteraction.transform : null;
         float distance = target && player ? Vector3.Distance(Flat(target.position), Flat(player.position)) : 0f;
-        bool hasDistance = target && distance >= 1.5f;
+        bool hasDistance = hasQuest && target && distance >= 1.5f;
         Visible(trackerDistance, !busy && hasDistance);
         if (hasDistance)
         {
             trackerDistance.text = $"{Mathf.CeilToInt(distance)}m";
         }
 
-        minimap.Update(!busy, player, target);
-        bool overhead = UpdateNpcMarker(!busy && target == buRatna && target);
-        UpdateDestination(!busy && actionVis < .01f && !overhead && hasDistance, target, distance);
+        minimap.Update(!busy, player, hasQuest ? target : null);
+        bool highlightRatna = !festivalMode || flow == null || flow.ShouldHighlightBuRatna;
+        bool overhead = UpdateNpcMarker(!busy && hasQuest && highlightRatna && target == buRatna && target);
+        UpdateDestination(!busy && hasQuest && actionVis < .01f && !overhead && hasDistance, target, distance);
     }
 
     private void UpdateAction(float dt, bool busy)
@@ -462,6 +511,10 @@ public sealed class VillageHud : MonoBehaviour
         if (wantAction && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             TriggerPressAnimation();
+            if (currentAction == ActionKind.Festival)
+            {
+                Sagara.Village.Festival.FestivalFlowController.Active?.TryTriggerCustomAction();
+            }
         }
 
         actionPressTimer = Mathf.Max(0f, actionPressTimer - dt);
@@ -531,28 +584,15 @@ public sealed class VillageHud : MonoBehaviour
         actionStripBg.MarkDirtyRepaint();
     }
 
-    // Prompt diletakkan di samping karakter, seperti HUD Dermaga.
+    // Prompt diletakkan persis 100% sama dengan DermagaCleanupHud.
     private void PositionAction()
     {
-        Camera cam = Camera.main;
-        if (!cam || !npcInteraction)
+        if (!npcInteraction)
         {
             return;
         }
 
-        Vector3 point = cam.WorldToViewportPoint(npcInteraction.transform.position + Vector3.up * .82f);
-        float width = container.layout.width;
-        float height = container.layout.height;
-        if (width <= 0f || height <= 0f)
-        {
-            return;
-        }
-
-        bool left = point.x >= .66f;
-        float slide = (1f - Smooth(actionVis)) * (left ? 14f : -14f);
-        actionButton.style.left = Mathf.Clamp(point.x * width + (left ? -56f : 56f) + slide, 54f, width - 54f);
-        actionButton.style.top = Mathf.Clamp((1f - point.y) * height + 8f, 108f, height - 68f);
-        actionButton.style.translate = new Translate(left ? Length.Percent(-100f) : 0f, Length.Percent(-50f));
+        Sagara.UI.CoastalActionPromptRenderer.PositionPrompt(actionButton, container, npcInteraction.transform, actionVis, Smooth(actionVis));
     }
 
     private void UpdateNotice(float dt, bool busy)
@@ -630,6 +670,18 @@ public sealed class VillageHud : MonoBehaviour
 
     private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
+    private static void PlaceSidebar(VisualElement sidebar, Rect bounds)
+    {
+        Rect safeArea = Screen.safeArea;
+        if (Screen.width <= 0 || Screen.height <= 0 || bounds.width <= 0f || bounds.height <= 0f)
+        {
+            return;
+        }
+
+        sidebar.style.left = 26f + bounds.width * safeArea.xMin / Screen.width;
+        sidebar.style.top = 22f + bounds.height * (1f - safeArea.yMax / Screen.height);
+    }
+
     // ------------------------------------------------------------------ gambar (Painter2D)
 
     private static void DrawTrackerScrim(MeshGenerationContext ctx)
@@ -660,139 +712,17 @@ public sealed class VillageHud : MonoBehaviour
 
     private void DrawActionArrow(MeshGenerationContext ctx)
     {
-        Rect r = ctx.visualElement.contentRect;
-        float cx = r.width * 0.5f;
-        float cy = r.height * 0.5f;
-        const float w = 4.2f;
-        const float h = 6.2f;
-        var p = ctx.painter2D;
-        p.lineJoin = LineJoin.Round;
-        p.fillColor = new Color(0.05f, 0.10f, 0.14f, 0.58f);
-        p.BeginPath();
-        p.MoveTo(new Vector2(cx - w + 0.6f, cy - h + 1.2f));
-        p.LineTo(new Vector2(cx + w + 0.6f, cy + 1.2f));
-        p.LineTo(new Vector2(cx - w + 0.6f, cy + h + 1.2f));
-        p.ClosePath();
-        p.Fill();
-        p.fillColor = actionIsQuestStyle ? new Color(1f, 0.90f, 0.56f, 0.98f) : new Color(1f, 0.99f, 0.96f, 0.96f);
-        p.BeginPath();
-        p.MoveTo(new Vector2(cx - w, cy - h));
-        p.LineTo(new Vector2(cx + w, cy));
-        p.LineTo(new Vector2(cx - w, cy + h));
-        p.ClosePath();
-        p.Fill();
+        Sagara.UI.CoastalActionPromptRenderer.DrawArrow(ctx, actionIsQuestStyle);
     }
 
     private void DrawActionStripBg(MeshGenerationContext ctx)
     {
-        Rect r = ctx.visualElement.contentRect;
-        if (r.width < 60f || r.height < 20f)
-        {
-            return;
-        }
-
-        // Pill gelap: ujung kiri setengah lingkaran, ujung kanan memudar halus.
-        float yTop = 0.5f;
-        float yBot = r.height - 0.5f;
-        float rad = (yBot - yTop) * 0.5f;
-        float cy = yTop + rad;
-        float fadeW = Mathf.Min(104f, r.width * 0.36f);
-        float xSolidEnd = Mathf.Max(rad + 20f, r.width - fadeW);
-        float hover = Smooth(actionHoverBlend);
-        float mainAlpha = Mathf.Lerp(0.80f, 0.90f, hover);
-        const byte bgR = 20, bgG = 36, bgB = 46;
-
-        const int arcSegs = 14;
-        const int fadeStops = 10;
-        var fill = ctx.Allocate(arcSegs + 2 + fadeStops * 2, arcSegs * 3 + 6 + (fadeStops - 1) * 6);
-        var solid = new Color32(bgR, bgG, bgB, (byte)Mathf.RoundToInt(mainAlpha * 255f));
-        fill.SetNextVertex(new Vertex { position = new Vector3(rad, cy, Vertex.nearZ), tint = solid });
-        for (int i = 0; i <= arcSegs; i++)
-        {
-            float ang = Mathf.Lerp(Mathf.PI * 1.5f, Mathf.PI * 0.5f, i / (float)arcSegs);
-            fill.SetNextVertex(new Vertex { position = new Vector3(rad + Mathf.Cos(ang) * rad, cy + Mathf.Sin(ang) * rad, Vertex.nearZ), tint = solid });
-        }
-
-        const int fadeBase = arcSegs + 2;
-        for (int i = 0; i < fadeStops; i++)
-        {
-            float t = i / (float)(fadeStops - 1);
-            float x = Mathf.Lerp(xSolidEnd, r.width, t);
-            float c = Mathf.Cos(t * Mathf.PI * 0.5f);
-            var col = new Color32(bgR, bgG, bgB, (byte)Mathf.RoundToInt(mainAlpha * c * c * 255f));
-            fill.SetNextVertex(new Vertex { position = new Vector3(x, yTop, Vertex.nearZ), tint = col });
-            fill.SetNextVertex(new Vertex { position = new Vector3(x, yBot, Vertex.nearZ), tint = col });
-        }
-
-        for (int i = 0; i < arcSegs; i++)
-        {
-            fill.SetNextIndex(0);
-            fill.SetNextIndex((ushort)(2 + i));
-            fill.SetNextIndex((ushort)(1 + i));
-        }
-
-        const ushort arcTop = 1;
-        const ushort arcBot = 1 + arcSegs;
-        fill.SetNextIndex(arcTop); fill.SetNextIndex(fadeBase); fill.SetNextIndex(fadeBase + 1);
-        fill.SetNextIndex(arcTop); fill.SetNextIndex(fadeBase + 1); fill.SetNextIndex(arcBot);
-        for (int seg = 0; seg < fadeStops - 1; seg++)
-        {
-            var a = (ushort)(fadeBase + seg * 2);
-            fill.SetNextIndex(a); fill.SetNextIndex((ushort)(a + 2)); fill.SetNextIndex((ushort)(a + 3));
-            fill.SetNextIndex(a); fill.SetNextIndex((ushort)(a + 3)); fill.SetNextIndex((ushort)(a + 1));
-        }
-
-        // Kilau yang menyapu pill saat tombol ditekan.
-        if (actionSweepPhase < 0.99f)
-        {
-            float cx = Mathf.Lerp(rad, r.width - 30f, Smooth(actionSweepPhase));
-            byte alpha = (byte)Mathf.RoundToInt(Mathf.Sin(actionSweepPhase * Mathf.PI) * 0.34f * 255f);
-            var zero = new Color32(255, 246, 206, 0);
-            var mid = new Color32(255, 246, 206, alpha);
-            float x0 = Mathf.Max(rad * 0.45f, cx - 54f);
-            float x1 = Mathf.Min(r.width - 10f, cx + 54f);
-            var sweep = ctx.Allocate(6, 12);
-            sweep.SetNextVertex(new Vertex { position = new Vector3(x0, yTop + 1.5f, Vertex.nearZ), tint = zero });
-            sweep.SetNextVertex(new Vertex { position = new Vector3(x0, yBot - 1.5f, Vertex.nearZ), tint = zero });
-            sweep.SetNextVertex(new Vertex { position = new Vector3(cx, yTop + 1.5f, Vertex.nearZ), tint = mid });
-            sweep.SetNextVertex(new Vertex { position = new Vector3(cx, yBot - 1.5f, Vertex.nearZ), tint = mid });
-            sweep.SetNextVertex(new Vertex { position = new Vector3(x1, yTop + 1.5f, Vertex.nearZ), tint = zero });
-            sweep.SetNextVertex(new Vertex { position = new Vector3(x1, yBot - 1.5f, Vertex.nearZ), tint = zero });
-            sweep.SetNextIndex(0); sweep.SetNextIndex(2); sweep.SetNextIndex(3);
-            sweep.SetNextIndex(0); sweep.SetNextIndex(3); sweep.SetNextIndex(1);
-            sweep.SetNextIndex(2); sweep.SetNextIndex(4); sweep.SetNextIndex(5);
-            sweep.SetNextIndex(2); sweep.SetNextIndex(5); sweep.SetNextIndex(3);
-        }
-
-        // Garis tepi tipis (emas untuk quest, krem untuk biasa).
-        var p = ctx.painter2D;
-        float rimAlpha = actionIsQuestStyle ? Mathf.Lerp(0.66f, 0.92f, hover) : Mathf.Lerp(0.48f, 0.78f, hover);
-        p.strokeColor = actionIsQuestStyle ? new Color(1f, .85f, .44f, rimAlpha) : new Color(.96f, .96f, .93f, rimAlpha);
-        p.lineWidth = 1.6f;
-        p.BeginPath();
-        p.MoveTo(new Vector2(xSolidEnd, yTop + 0.8f));
-        p.LineTo(new Vector2(rad, yTop + 0.8f));
-        p.Arc(new Vector2(rad, cy), rad - 0.8f, 270f, 90f, ArcDirection.CounterClockwise);
-        p.LineTo(new Vector2(xSolidEnd, yBot - 0.8f));
-        p.Stroke();
+        Sagara.UI.CoastalActionPromptRenderer.DrawStripBg(ctx, Smooth(actionHoverBlend), actionSweepPhase, actionIsQuestStyle);
     }
 
     private void DrawKeycapHalo(MeshGenerationContext ctx)
     {
-        // Gelombang emas yang mengembang saat [E] ditekan.
-        if (actionRipplePhase >= 0.99f)
-        {
-            return;
-        }
-
-        var p = ctx.painter2D;
-        Vector2 c = ctx.visualElement.contentRect.center;
-        float ease = Smooth(actionRipplePhase);
-        float expand = Mathf.Lerp(21f, 34f, ease);
-        p.strokeColor = new Color(1f, .90f, .46f, (1f - actionRipplePhase) * 0.88f);
-        p.lineWidth = Mathf.Lerp(2.6f, 0.7f, actionRipplePhase);
-        DrawRoundedRect(p, new Rect(c.x - expand, c.y - expand, expand * 2f, expand * 2f), Mathf.Lerp(10f, 15f, ease));
-        p.Stroke();
+        Sagara.UI.CoastalActionPromptRenderer.DrawKeycapHalo(ctx, actionRipplePhase);
     }
 
     private static void DrawNoticeBg(MeshGenerationContext ctx)

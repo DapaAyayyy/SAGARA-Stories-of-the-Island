@@ -16,6 +16,7 @@ namespace Sagara.SceneTransitions
         private const float MaximumFadeFrameTime = 0.05f;
         private static readonly int IsWalking = Animator.StringToHash("isWalking");
         private static string pendingScene;
+        public static bool ReturnedFromDermagaBeforeFestival { get; private set; }
 
         [SerializeField] private string destinationScene;
         [SerializeField] private string festivalDestinationScene = "Assets/SAGARA/Scenes/MainVillage_Festival.unity";
@@ -36,6 +37,7 @@ namespace Sagara.SceneTransitions
         private static void ResetTransfer()
         {
             pendingScene = null;
+            ReturnedFromDermagaBeforeFestival = false;
         }
 
         public static bool IsArrivingScene(string scenePath) => !string.IsNullOrEmpty(scenePath) && pendingScene == scenePath;
@@ -92,17 +94,23 @@ namespace Sagara.SceneTransitions
 
         private void OnTriggerStay(Collider other)
         {
-            if (other != player || pendingScene != null || SagaraSceneTransition.IsTransitioning || !movement.isActiveAndEnabled
-                || Vector3.Dot(player.transform.position - transform.position, transform.forward) < 0f
-                || Vector3.Dot(player.velocity, transform.forward) <= 0.1f)
+            if (other != player || pendingScene != null || SagaraSceneTransition.IsTransitioning || !movement.isActiveAndEnabled)
             {
                 return;
             }
 
-            string targetScene = dermagaQuest && dermagaQuest.FestivalUnlocked
-                && !string.IsNullOrEmpty(festivalDestinationScene)
-                ? festivalDestinationScene
-                : destinationScene;
+            // Trigger smoothly as soon as the player enters the crossing zone moving toward the exit.
+            float along = Vector3.Dot(player.transform.position - transform.position, transform.forward);
+            float speedForward = Vector3.Dot(player.velocity, transform.forward);
+            if (along < -1.1f || (along < -0.15f && speedForward <= 0.01f))
+            {
+                return;
+            }
+
+            bool isFestivalReady = dermagaQuest && dermagaQuest.FestivalUnlocked
+                && !string.IsNullOrEmpty(festivalDestinationScene);
+            string targetScene = isFestivalReady ? festivalDestinationScene : destinationScene;
+            ReturnedFromDermagaBeforeFestival = dermagaQuest != null && !isFestivalReady;
 
             int index = SceneUtility.GetBuildIndexByScenePath(targetScene);
             if (index < 0)

@@ -211,6 +211,27 @@ namespace Sagara.DermagaV2
             backupPath = path + ".bak";
         }
 
+        public static bool TryReadSavedPhase(out DermagaQuestPhase phase)
+        {
+            phase = DermagaQuestPhase.MeetPakDarma;
+            var save = new DermagaQuestSave();
+            var snap = save.Load();
+            if (snap == null || !snap.IsValid())
+            {
+                return false;
+            }
+
+            phase = (DermagaQuestPhase)snap.phase;
+            return true;
+        }
+
+        public static bool IsDermagaInProgressBeforeFestival()
+        {
+            return TryReadSavedPhase(out DermagaQuestPhase phase)
+                && phase >= DermagaQuestPhase.CleanBeach
+                && phase < DermagaQuestPhase.GoToFestival;
+        }
+
         internal DermagaQuestSnapshot Load()
         {
             ReadStatus primaryStatus = Read(path, out var primary);

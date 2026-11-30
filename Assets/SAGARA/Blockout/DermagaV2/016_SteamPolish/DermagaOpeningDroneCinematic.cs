@@ -804,85 +804,130 @@ namespace Sagara.DermagaV2
             fadeVeil.style.opacity = 0f;
             root.Add(fadeVeil);
 
-            // Sleek floating translucent coastal subtitle pill (zero clunky black bars — matches SAGARA UI DNA!)
+            // Subtle borderless bottom cinematic fade so pure white text stays legible over bright sunlit water/wood
+            var bottomScrim = new VisualElement { pickingMode = PickingMode.Ignore };
+            bottomScrim.style.position = Position.Absolute;
+            bottomScrim.style.left = 0;
+            bottomScrim.style.right = 0;
+            bottomScrim.style.bottom = 0;
+            bottomScrim.style.height = 178;
+            bottomScrim.generateVisualContent += DrawBottomFadeScrim;
+            root.Add(bottomScrim);
+
+            // Clean pure white + transparent floating caption (no dark teal box or yellow borders)
             captionCard = new VisualElement { pickingMode = PickingMode.Ignore };
             captionCard.style.position = Position.Absolute;
             captionCard.style.bottom = 34;
             captionCard.style.alignSelf = Align.Center;
             captionCard.style.alignItems = Align.Center;
-            captionCard.style.paddingLeft = 34;
-            captionCard.style.paddingRight = 34;
-            captionCard.style.paddingTop = 12;
-            captionCard.style.paddingBottom = 14;
-            captionCard.style.backgroundColor = new Color(0.05f, 0.16f, 0.21f, 0.84f);
-            captionCard.style.borderTopLeftRadius = 20;
-            captionCard.style.borderTopRightRadius = 20;
-            captionCard.style.borderBottomLeftRadius = 20;
-            captionCard.style.borderBottomRightRadius = 20;
-            captionCard.style.borderTopWidth = 1.4f;
-            captionCard.style.borderBottomWidth = 1.4f;
-            captionCard.style.borderLeftWidth = 1.4f;
-            captionCard.style.borderRightWidth = 1.4f;
-            var cardRim = new Color(1f, 0.93f, 0.74f, 0.44f);
-            captionCard.style.borderTopColor = cardRim;
-            captionCard.style.borderBottomColor = cardRim;
-            captionCard.style.borderLeftColor = cardRim;
-            captionCard.style.borderRightColor = cardRim;
+            captionCard.style.maxWidth = 780;
+            captionCard.style.paddingLeft = 28;
+            captionCard.style.paddingRight = 28;
+            captionCard.style.paddingTop = 10;
+            captionCard.style.paddingBottom = 10;
+            captionCard.style.backgroundColor = new Color(1f, 1f, 1f, 0f);
             root.Add(captionCard);
 
             kickerLabel = new Label("PESISIR SAGARA") { pickingMode = PickingMode.Ignore };
             ApplyFont(kickerLabel, display: true);
             kickerLabel.style.fontSize = 11;
-            kickerLabel.style.letterSpacing = 2.4f;
-            kickerLabel.style.color = new Color(1f, 0.86f, 0.44f, 1f);
-            kickerLabel.style.marginBottom = 4;
+            kickerLabel.style.letterSpacing = 2.8f;
+            kickerLabel.style.color = new Color(1f, 1f, 1f, 0.80f);
+            kickerLabel.style.marginBottom = 5;
+            kickerLabel.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 4f, color = new Color(0f, 0f, 0f, 0.55f) };
             captionCard.Add(kickerLabel);
+
+            var accentRule = new VisualElement { pickingMode = PickingMode.Ignore };
+            accentRule.style.width = 34;
+            accentRule.style.height = 1;
+            accentRule.style.backgroundColor = new Color(1f, 1f, 1f, 0.45f);
+            accentRule.style.marginBottom = 7;
+            captionCard.Add(accentRule);
 
             captionLabel = new Label("") { pickingMode = PickingMode.Ignore };
             ApplyFont(captionLabel, display: false);
-            captionLabel.style.fontSize = 18;
-            captionLabel.style.color = new Color(0.99f, 0.97f, 0.91f, 1f);
+            captionLabel.style.fontSize = 19;
+            captionLabel.style.color = new Color(1f, 1f, 1f, 0.98f);
             captionLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+            captionLabel.style.textShadow = new TextShadow { offset = new Vector2(0f, 2f), blurRadius = 6f, color = new Color(0f, 0f, 0f, 0.62f) };
             captionCard.Add(captionLabel);
 
-            // Subtle floating Skip pill in bottom-right
+            // Minimal white + transparent Skip prompt in bottom-right (no dark box)
             skipButton = new Button(SkipDrone) { text = "", focusable = false };
             skipButton.style.position = Position.Absolute;
-            skipButton.style.right = 26;
+            skipButton.style.right = 28;
             skipButton.style.bottom = 26;
             skipButton.style.flexDirection = FlexDirection.Row;
             skipButton.style.alignItems = Align.Center;
-            skipButton.style.paddingLeft = 12;
-            skipButton.style.paddingRight = 14;
-            skipButton.style.paddingTop = 5;
-            skipButton.style.paddingBottom = 5;
-            skipButton.style.borderTopLeftRadius = 15;
-            skipButton.style.borderTopRightRadius = 15;
-            skipButton.style.borderBottomLeftRadius = 15;
-            skipButton.style.borderBottomRightRadius = 15;
-            skipButton.style.backgroundColor = new Color(0.06f, 0.19f, 0.25f, 0.80f);
-            skipButton.style.borderTopWidth = 1.2f;
-            skipButton.style.borderBottomWidth = 1.2f;
-            skipButton.style.borderLeftWidth = 1.2f;
-            skipButton.style.borderRightWidth = 1.2f;
-            skipButton.style.borderTopColor = cardRim;
-            skipButton.style.borderBottomColor = cardRim;
-            skipButton.style.borderLeftColor = cardRim;
-            skipButton.style.borderRightColor = cardRim;
+            skipButton.style.paddingLeft = 10;
+            skipButton.style.paddingRight = 10;
+            skipButton.style.paddingTop = 6;
+            skipButton.style.paddingBottom = 6;
+            skipButton.style.borderTopLeftRadius = 8;
+            skipButton.style.borderTopRightRadius = 8;
+            skipButton.style.borderBottomLeftRadius = 8;
+            skipButton.style.borderBottomRightRadius = 8;
+            skipButton.style.backgroundColor = new Color(1f, 1f, 1f, 0f);
+            skipButton.style.borderTopWidth = 0f;
+            skipButton.style.borderBottomWidth = 0f;
+            skipButton.style.borderLeftWidth = 0f;
+            skipButton.style.borderRightWidth = 0f;
+            skipButton.RegisterCallback<PointerEnterEvent>(_ => { skipButton.style.backgroundColor = new Color(1f, 1f, 1f, 0.14f); DermagaUiAudio.PlayHover(); });
+            skipButton.RegisterCallback<PointerLeaveEvent>(_ => skipButton.style.backgroundColor = new Color(1f, 1f, 1f, 0f));
             root.Add(skipButton);
 
             var keyLbl = new Label("Esc") { pickingMode = PickingMode.Ignore };
             ApplyFont(keyLbl, display: true);
             keyLbl.style.fontSize = 11;
-            keyLbl.style.color = new Color(1f, 0.88f, 0.52f, 1f);
-            keyLbl.style.marginRight = 7;
+            keyLbl.style.color = new Color(1f, 1f, 1f, 0.96f);
+            keyLbl.style.backgroundColor = new Color(1f, 1f, 1f, 0.16f);
+            keyLbl.style.paddingLeft = 7;
+            keyLbl.style.paddingRight = 7;
+            keyLbl.style.paddingTop = 2;
+            keyLbl.style.paddingBottom = 2;
+            keyLbl.style.borderTopLeftRadius = 5;
+            keyLbl.style.borderTopRightRadius = 5;
+            keyLbl.style.borderBottomLeftRadius = 5;
+            keyLbl.style.borderBottomRightRadius = 5;
+            var keyRim = new Color(1f, 1f, 1f, 0.68f);
+            keyLbl.style.borderTopWidth = 1f;
+            keyLbl.style.borderBottomWidth = 1.6f;
+            keyLbl.style.borderLeftWidth = 1f;
+            keyLbl.style.borderRightWidth = 1f;
+            keyLbl.style.borderTopColor = keyRim;
+            keyLbl.style.borderBottomColor = keyRim;
+            keyLbl.style.borderLeftColor = keyRim;
+            keyLbl.style.borderRightColor = keyRim;
+            keyLbl.style.marginRight = 8;
             skipButton.Add(keyLbl);
 
             var textLbl = new Label("Lewati") { pickingMode = PickingMode.Ignore };
             ApplyFont(textLbl, display: true);
-            textLbl.style.fontSize = 12;
-            textLbl.style.color = new Color(0.98f, 0.96f, 0.90f, 0.94f);
+            textLbl.style.fontSize = 13;
+            textLbl.style.color = new Color(1f, 1f, 1f, 0.94f);
+            textLbl.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 4f, color = new Color(0f, 0f, 0f, 0.55f) };
             skipButton.Add(textLbl);
+        }
+
+        private static void DrawBottomFadeScrim(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 10f || r.height < 10f) return;
+            var mesh = ctx.Allocate(6, 12);
+            var top = new Color32(10, 18, 22, 0);
+            var mid = new Color32(10, 18, 22, 46);
+            var bot = new Color32(10, 18, 22, 118);
+            float my = r.height * 0.45f;
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, 0f, Vertex.nearZ), tint = top });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, 0f, Vertex.nearZ), tint = top });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, my, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, my, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, r.height, Vertex.nearZ), tint = bot });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, r.height, Vertex.nearZ), tint = bot });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(3);
+            mesh.SetNextIndex(0); mesh.SetNextIndex(3); mesh.SetNextIndex(2);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(3); mesh.SetNextIndex(5);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(5); mesh.SetNextIndex(4);
         }
 
         private void ApplyFont(VisualElement el, bool display)

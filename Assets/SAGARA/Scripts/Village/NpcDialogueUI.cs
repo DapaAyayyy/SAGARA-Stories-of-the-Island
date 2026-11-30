@@ -295,12 +295,8 @@ public sealed class NpcDialogueUI : MonoBehaviour
         textLabel.text = player.VisibleText;
 
         Texture2D face = line != null ? npc.GetPortrait(line.expression) : null;
-        if (portrait.image != face)
-        {
-            portrait.image = face;
-        }
-
-        portrait.style.display = face != null ? DisplayStyle.Flex : DisplayStyle.None;
+        float viewH = container.layout.height > 10f ? container.layout.height : 720f;
+        Sagara.Village.Festival.PortraitFramingUtility.ApplyNormalDialoguePortrait(portrait, face, viewH, 0.28f, 4.2f);
 
         // Segitiga hijau memantul pelan saat kalimat sudah selesai diketik (tidak saat memilih).
         bool showNext = !player.IsChoosing && player.IsLineComplete;

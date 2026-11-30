@@ -175,10 +175,13 @@ public sealed class VillageMinimap
         painter.lineJoin = LineJoin.Round;
         painter.lineCap = LineCap.Round;
 
-        // Titik penanda tempat penting (misalnya Balai Desa).
-        foreach (Vector2 landmark in landmarks)
+        // Titik penanda tempat penting (indeks 0 = Balai Desa terakota, berikutnya = Gerbang Dermaga teal).
+        for (int i = 0; i < landmarks.Length; i++)
         {
-            DrawLandmark(painter, center, radius, landmark, new Color(0.88f, 0.44f, 0.28f, 0.92f));
+            Color accent = i == 0
+                ? new Color(0.88f, 0.44f, 0.28f, 0.92f)
+                : new Color(0.24f, 0.66f, 0.68f, 0.92f);
+            DrawLandmark(painter, center, radius, landmarks[i], accent);
         }
 
         // Kerucut arah pandang Player.

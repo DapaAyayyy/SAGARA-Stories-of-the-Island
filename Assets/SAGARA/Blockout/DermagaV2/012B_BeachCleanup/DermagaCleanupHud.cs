@@ -300,6 +300,10 @@ namespace Sagara.DermagaV2
             }
             if (trashInteraction && trashInteraction.Target != null)
             {
+                if (questAnimation && questAnimation.TryTriggerPickup())
+                {
+                    return;
+                }
                 trashInteraction.TryPickupTarget();
                 return;
             }
@@ -446,7 +450,6 @@ namespace Sagara.DermagaV2
                 }
 
                 actionButton.style.opacity = ease;
-                actionButton.style.translate = new Translate(slideX, 0f, 0f);
                 actionButton.style.scale = new Scale(new Vector3(baseScale, baseScale, 1f));
                 actionKeyCap.style.scale = new Scale(new Vector3(keyScale, keyScale, 1f));
                 actionKey.style.translate = new Translate(0f, keyDrop, 0f);
@@ -523,25 +526,12 @@ namespace Sagara.DermagaV2
 
         private void PositionAction()
         {
-            var camera = Camera.main;
-            if (!camera || !guidance || !guidance.Player)
+            if (!guidance || !guidance.Player)
             {
                 return;
             }
 
-            Vector3 point = camera.WorldToViewportPoint(guidance.Player.position + Vector3.up * .82f);
-            float width = container.layout.width;
-            float height = container.layout.height;
-            if (width <= 0f || height <= 0f)
-            {
-                return;
-            }
-
-            bool left = point.x >= .66f;
-            float slide = (1f - Smooth(actionVis)) * (left ? 14f : -14f);
-            actionButton.style.left = Mathf.Clamp(point.x * width + (left ? -56f : 56f) + slide, 54f, width - 54f);
-            actionButton.style.top = Mathf.Clamp((1f - point.y) * height + 8f, 108f, height - 68f);
-            actionButton.style.translate = new Translate(left ? Length.Percent(-100f) : 0f, Length.Percent(-50f));
+            Sagara.UI.CoastalActionPromptRenderer.PositionPrompt(actionButton, container, guidance.Player, actionVis, Smooth(actionVis));
         }
 
         private string ObjectiveText(DermagaQuestPhase phase)
@@ -745,218 +735,17 @@ namespace Sagara.DermagaV2
 
         private void DrawActionArrow(MeshGenerationContext ctx)
         {
-            Rect r = ctx.visualElement.contentRect;
-            float cx = r.width * 0.5f;
-            float cy = r.height * 0.5f;
-            float w = 4.2f;
-            float h = 6.2f;
-            var p = ctx.painter2D;
-            p.lineJoin = LineJoin.Round;
-
-            // Soft drop shadow so the crisp white arrow pops even over bright sand
-            p.fillColor = new Color(0.05f, 0.10f, 0.14f, 0.58f);
-            p.BeginPath();
-            p.MoveTo(new Vector2(cx - w + 0.6f, cy - h + 1.2f));
-            p.LineTo(new Vector2(cx + w + 0.6f, cy + 1.2f));
-            p.LineTo(new Vector2(cx - w + 0.6f, cy + h + 1.2f));
-            p.ClosePath();
-            p.Fill();
-
-            // Crisp bright Genshin right-pointing triangle ▶
-            p.fillColor = actionIsQuestStyle
-                ? new Color(1f, 0.90f, 0.56f, 0.98f)
-                : new Color(1f, 0.99f, 0.96f, 0.96f);
-            p.BeginPath();
-            p.MoveTo(new Vector2(cx - w, cy - h));
-            p.LineTo(new Vector2(cx + w, cy));
-            p.LineTo(new Vector2(cx - w, cy + h));
-            p.ClosePath();
-            p.Fill();
+            Sagara.UI.CoastalActionPromptRenderer.DrawArrow(ctx, actionIsQuestStyle);
         }
 
         private void DrawActionStripBg(MeshGenerationContext ctx)
         {
-            Rect r = ctx.visualElement.contentRect;
-            if (r.width < 60f || r.height < 20f)
-            {
-                return;
-            }
-            // Authentic Genshin Impact PC Pill built as ONE unified vertex mesh (ZERO Painter2D/Allocate color-space seam!):
-            // Semicircle left cap + 100% solid dark frosted backing behind icon & text + ultra-smooth 10-stop dissolve tail!
-            float yTop = 0.5f;
-            float yBot = r.height - 0.5f;
-            float h = yBot - yTop;
-            float rad = h * 0.5f;
-            float cy = yTop + rad;
-
-            // Fade starts cleanly AFTER the text (generous 96px smooth dissolve tail)
-            float fadeW = Mathf.Min(104f, r.width * 0.36f);
-            float xSolidEnd = Mathf.Max(rad + 20f, r.width - fadeW);
-
-            float hover = Smooth(actionHoverBlend);
-            float mainAlpha = Mathf.Lerp(0.80f, 0.90f, hover);
-            byte bgR = 20, bgG = 36, bgB = 46;
-            byte mainB = (byte)Mathf.RoundToInt(mainAlpha * 255f);
-
-            // 1. Unified Pill Fill Mesh: 14-segment left semicircle + 10-stop smooth fade tail
-            const int arcSegs = 14;
-            const int fadeStops = 10;
-            int totalVerts = (arcSegs + 2) + (fadeStops * 2);
-            int totalIndices = (arcSegs * 3) + 6 + ((fadeStops - 1) * 6);
-            var fillMesh = ctx.Allocate(totalVerts, totalIndices);
-
-            var cSolid = new Color32(bgR, bgG, bgB, mainB);
-            // Center of left semicircle (index 0)
-            fillMesh.SetNextVertex(new Vertex { position = new Vector3(rad, cy, Vertex.nearZ), tint = cSolid });
-            // Arc perimeter from top (270 deg) counterclockwise to bottom (90 deg) -> indices 1 .. arcSegs+1
-            for (int i = 0; i <= arcSegs; i++)
-            {
-                float ang = Mathf.Lerp(Mathf.PI * 1.5f, Mathf.PI * 0.5f, i / (float)arcSegs);
-                float px = rad + Mathf.Cos(ang) * rad;
-                float py = cy + Mathf.Sin(ang) * rad;
-                fillMesh.SetNextVertex(new Vertex { position = new Vector3(px, py, Vertex.nearZ), tint = cSolid });
-            }
-            // Horizontal fade strips starting from xSolidEnd -> r.width (indices arcSegs+2 .. end)
-            int fadeBase = arcSegs + 2;
-            for (int i = 0; i < fadeStops; i++)
-            {
-                float t = i / (float)(fadeStops - 1);
-                float x = Mathf.Lerp(xSolidEnd, r.width, t);
-                // Smooth cosine-squared falloff: zero kink at start (derivative=0 at t=0 and t=1!)
-                float c = Mathf.Cos(t * Mathf.PI * 0.5f);
-                float falloff = c * c;
-                byte a = (byte)Mathf.RoundToInt(mainAlpha * falloff * 255f);
-                var col = new Color32(bgR, bgG, bgB, a);
-                fillMesh.SetNextVertex(new Vertex { position = new Vector3(x, yTop, Vertex.nearZ), tint = col });
-                fillMesh.SetNextVertex(new Vertex { position = new Vector3(x, yBot, Vertex.nearZ), tint = col });
-            }
-            // Fan triangles for left semicircle
-            for (int i = 0; i < arcSegs; i++)
-            {
-                fillMesh.SetNextIndex(0);
-                fillMesh.SetNextIndex((ushort)(1 + i + 1));
-                fillMesh.SetNextIndex((ushort)(1 + i));
-            }
-            // Solid rectangle connecting semicircle right edge (rad) to fade start (xSolidEnd)
-            ushort arcTop = 1;
-            ushort arcBot = (ushort)(1 + arcSegs);
-            ushort f0Top = (ushort)fadeBase;
-            ushort f0Bot = (ushort)(fadeBase + 1);
-            fillMesh.SetNextIndex(arcTop); fillMesh.SetNextIndex(f0Top); fillMesh.SetNextIndex(f0Bot);
-            fillMesh.SetNextIndex(arcTop); fillMesh.SetNextIndex(f0Bot); fillMesh.SetNextIndex(arcBot);
-            // Smooth fade quads
-            for (int seg = 0; seg < fadeStops - 1; seg++)
-            {
-                ushort a = (ushort)(fadeBase + seg * 2);
-                ushort b = (ushort)(a + 1);
-                ushort cIdx = (ushort)(a + 2);
-                ushort d = (ushort)(a + 3);
-                fillMesh.SetNextIndex(a); fillMesh.SetNextIndex(cIdx); fillMesh.SetNextIndex(d);
-                fillMesh.SetNextIndex(a); fillMesh.SetNextIndex(d); fillMesh.SetNextIndex(b);
-            }
-
-            // 2. Press confirmation smooth luminous sheen sweep gliding left -> right inside pill
-            if (actionSweepPhase < 0.99f)
-            {
-                float swEase = Smooth(actionSweepPhase);
-                float cx = Mathf.Lerp(rad, r.width - 30f, swEase);
-                float swW = 54f;
-                float swA = Mathf.Sin(actionSweepPhase * Mathf.PI) * 0.34f;
-                var sweep = ctx.Allocate(6, 12);
-                byte sB = (byte)Mathf.RoundToInt(swA * 255f);
-                var sZero = new Color32(255, 246, 206, 0);
-                var sMid = new Color32(255, 246, 206, sB);
-                float x0 = Mathf.Max(rad * 0.45f, cx - swW);
-                float x1 = Mathf.Min(r.width - 10f, cx + swW);
-                sweep.SetNextVertex(new Vertex { position = new Vector3(x0, yTop + 1.5f, Vertex.nearZ), tint = sZero });
-                sweep.SetNextVertex(new Vertex { position = new Vector3(x0, yBot - 1.5f, Vertex.nearZ), tint = sZero });
-                sweep.SetNextVertex(new Vertex { position = new Vector3(cx, yTop + 1.5f, Vertex.nearZ), tint = sMid });
-                sweep.SetNextVertex(new Vertex { position = new Vector3(cx, yBot - 1.5f, Vertex.nearZ), tint = sMid });
-                sweep.SetNextVertex(new Vertex { position = new Vector3(x1, yTop + 1.5f, Vertex.nearZ), tint = sZero });
-                sweep.SetNextVertex(new Vertex { position = new Vector3(x1, yBot - 1.5f, Vertex.nearZ), tint = sZero });
-                sweep.SetNextIndex(0); sweep.SetNextIndex(2); sweep.SetNextIndex(3);
-                sweep.SetNextIndex(0); sweep.SetNextIndex(3); sweep.SetNextIndex(1);
-                sweep.SetNextIndex(2); sweep.SetNextIndex(4); sweep.SetNextIndex(5);
-                sweep.SetNextIndex(2); sweep.SetNextIndex(5); sweep.SetNextIndex(3);
-            }
-
-            // 3. Unified Crisp Genshin Semicircle Rim + Smooth Cosine Fade (ONE single ribbon mesh -> ZERO seam!)
-            float rimAlpha = actionIsQuestStyle
-                ? Mathf.Lerp(0.66f, 0.92f, hover)
-                : Mathf.Lerp(0.48f, 0.78f, hover);
-            byte rimR = (byte)(actionIsQuestStyle ? 255 : 246);
-            byte rimG = (byte)(actionIsQuestStyle ? 216 : 244);
-            byte rimB = (byte)(actionIsQuestStyle ? 112 : 236);
-            float thick = 1.6f;
-            float rOut = rad;
-            float rIn = rad - thick;
-
-            // Ribbon points: top right -> top solid -> left semicircle (top to bottom) -> bottom solid -> bottom right
-            const int rFade = 8;
-            int arcPts = arcSegs + 1;
-            int rimCols = rFade + arcPts + rFade;
-            var rimMesh = ctx.Allocate(rimCols * 2, (rimCols - 1) * 6);
-            float rimStart = Mathf.Max(rad + 10f, xSolidEnd - 14f);
-            float rimEnd = Mathf.Min(r.width - 4f, xSolidEnd + fadeW * 0.85f);
-
-            // Top fade: right (t=1, alpha=0) -> left (t=0, alpha=rimAlpha)
-            for (int i = 0; i < rFade; i++)
-            {
-                float t = 1f - i / (float)(rFade - 1);
-                float x = Mathf.Lerp(rimStart, rimEnd, t);
-                float c = Mathf.Cos(t * Mathf.PI * 0.5f);
-                byte a = (byte)Mathf.RoundToInt(rimAlpha * c * c * 255f);
-                var col = new Color32(rimR, rimG, rimB, a);
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(x, yTop, Vertex.nearZ), tint = col });
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(x, yTop + thick, Vertex.nearZ), tint = col });
-            }
-            // Left semicircle rim (full rimAlpha)
-            var cRimFull = new Color32(rimR, rimG, rimB, (byte)Mathf.RoundToInt(rimAlpha * 255f));
-            for (int i = 0; i < arcPts; i++)
-            {
-                float ang = Mathf.Lerp(Mathf.PI * 1.5f, Mathf.PI * 0.5f, i / (float)arcSegs);
-                float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(rad + ca * rOut, cy + sa * rOut, Vertex.nearZ), tint = cRimFull });
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(rad + ca * rIn, cy + sa * rIn, Vertex.nearZ), tint = cRimFull });
-            }
-            // Bottom fade: left (t=0, alpha=rimAlpha) -> right (t=1, alpha=0)
-            for (int i = 0; i < rFade; i++)
-            {
-                float t = i / (float)(rFade - 1);
-                float x = Mathf.Lerp(rimStart, rimEnd, t);
-                float c = Mathf.Cos(t * Mathf.PI * 0.5f);
-                byte a = (byte)Mathf.RoundToInt(rimAlpha * c * c * 255f);
-                var col = new Color32(rimR, rimG, rimB, a);
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(x, yBot, Vertex.nearZ), tint = col });
-                rimMesh.SetNextVertex(new Vertex { position = new Vector3(x, yBot - thick, Vertex.nearZ), tint = col });
-            }
-            for (int seg = 0; seg < rimCols - 1; seg++)
-            {
-                ushort a = (ushort)(seg * 2);
-                ushort b = (ushort)(a + 1);
-                ushort cIdx = (ushort)(a + 2);
-                ushort d = (ushort)(a + 3);
-                rimMesh.SetNextIndex(a); rimMesh.SetNextIndex(cIdx); rimMesh.SetNextIndex(d);
-                rimMesh.SetNextIndex(a); rimMesh.SetNextIndex(d); rimMesh.SetNextIndex(b);
-            }
+            Sagara.UI.CoastalActionPromptRenderer.DrawStripBg(ctx, Smooth(actionHoverBlend), actionSweepPhase, actionIsQuestStyle);
         }
 
         private void DrawKeycapHalo(MeshGenerationContext ctx)
         {
-            // Clean keycap at rest (ZERO outline clutter around [E]!); only fire subtle golden wave when pressed!
-            if (actionRipplePhase >= 0.99f)
-            {
-                return;
-            }
-            var p = ctx.painter2D;
-            Vector2 c = ctx.visualElement.contentRect.center;
-            float ease = Smooth(actionRipplePhase);
-            float alpha = (1f - actionRipplePhase) * 0.88f;
-            float expand = Mathf.Lerp(21f, 34f, ease);
-            p.strokeColor = new Color(1f, .90f, .46f, alpha);
-            p.lineWidth = Mathf.Lerp(2.6f, 0.7f, actionRipplePhase);
-            DrawRoundedRect(p, new Rect(c.x - expand, c.y - expand, expand * 2f, expand * 2f), Mathf.Lerp(10f, 15f, ease));
-            p.Stroke();
+            Sagara.UI.CoastalActionPromptRenderer.DrawKeycapHalo(ctx, actionRipplePhase);
         }
 
         private static void DrawRoundedRect(Painter2D p, Rect rect, float radius)

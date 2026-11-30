@@ -18,7 +18,7 @@ namespace Sagara.DermagaV2
     [RequireComponent(typeof(UIDocument))]
     public sealed class DermagaFishingHud : MonoBehaviour
     {
-        private const float CompletionHoldSeconds = 0.38f;
+        private const float CompletionHoldSeconds = 0.52f;
         private const float ResultConfirmGuardSeconds = 0.34f;
 
         [Header("Fishing Scene Bindings")]
@@ -431,7 +431,7 @@ namespace Sagara.DermagaV2
             resultRarityTag = MakeLabel(tags, "Umum", "fish-result-tag", display: true);
             resultHabitatTag = MakeLabel(tags, "Dermaga Pesisir", "fish-result-tag fish-result-tag-habitat", display: true);
 
-            // Refined Coastal Hairline Continue Button (Key -> Divider -> Label -> Chevron)
+            // Minimal clean game prompt: [Enter] Lanjutkan (no outer pill, no pipe, no chevron)
             continueButton = new Button(AcknowledgeResult) { text = "", focusable = false };
             continueButton.AddToClassList("fish-continue-btn");
             continueButton.RegisterCallback<PointerEnterEvent>(_ =>
@@ -439,14 +439,12 @@ namespace Sagara.DermagaV2
                 continueHovered = true;
                 DermagaUiAudio.PlayHover();
                 continueBg?.MarkDirtyRepaint();
-                continueChevron?.MarkDirtyRepaint();
             });
             continueButton.RegisterCallback<PointerLeaveEvent>(_ =>
             {
                 continueHovered = false;
                 continueButton.RemoveFromClassList("sagara-ui-pressed");
                 continueBg?.MarkDirtyRepaint();
-                continueChevron?.MarkDirtyRepaint();
             });
             continueButton.RegisterCallback<PointerDownEvent>(_ => continueButton.AddToClassList("sagara-ui-pressed"));
             continueButton.RegisterCallback<PointerUpEvent>(_ => continueButton.RemoveFromClassList("sagara-ui-pressed"));
@@ -455,10 +453,8 @@ namespace Sagara.DermagaV2
             continueBg = MakeEl(continueButton, "fish-continue-bg", ignorePicking: true);
             continueBg.generateVisualContent += DrawContinueButtonBg;
             MakeLabel(continueButton, "Enter", "fish-continue-key", display: true);
-            MakeEl(continueButton, "fish-continue-divider", ignorePicking: true);
             continueLabel = MakeLabel(continueButton, "Lanjutkan", "fish-continue-label", display: true);
-            continueChevron = MakeEl(continueButton, "fish-continue-chevron", ignorePicking: true);
-            continueChevron.generateVisualContent += DrawContinueChevron;
+            continueChevron = null;
         }
 
         private Button MakeEscButton(VisualElement parent)
@@ -1923,39 +1919,34 @@ namespace Sagara.DermagaV2
             Rect r = ctx.visualElement.contentRect;
             if (r.width < 24f || r.height < 16f) return;
 
-            var p = ctx.painter2D;
-            Rect body = new Rect(1f, 1f, r.width - 2f, r.height - 2f);
-            float radius = body.height * 0.5f;
+            // Whisper-clean minimal white underline & subtle hover wash (zero glass pill, zero nested borders)
+            if (continueHovered)
+            {
+                var p = ctx.painter2D;
+                p.fillColor = new Color(1f, 1f, 1f, 0.11f);
+                DrawRoundedRect(p, new Rect(0f, 0f, r.width, r.height), 8f);
+                p.Fill();
+            }
 
-            // Soft deep sea-glass drop shadow underneath
-            p.fillColor = new Color(0.01f, 0.06f, 0.10f, 0.48f);
-            DrawRoundedRect(p, new Rect(1f, 3f, r.width - 2f, r.height - 2f), radius);
-            p.Fill();
-
-            // Cohesive translucent deep-lagoon glass body (brightens gently on hover)
-            Color bg = resultLegendary
-                ? (continueHovered ? new Color(0.16f, 0.24f, 0.22f, 0.92f) : new Color(0.10f, 0.18f, 0.20f, 0.84f))
-                : (continueHovered ? new Color(0.08f, 0.23f, 0.30f, 0.92f) : new Color(0.05f, 0.16f, 0.22f, 0.80f));
-            p.fillColor = bg;
-            DrawRoundedRect(p, body, radius);
-            p.Fill();
-
-            // Whisper-thin top inner light sheen
-            p.strokeColor = new Color(1f, 0.98f, 0.90f, continueHovered ? 0.24f : 0.14f);
-            p.lineWidth = 1f;
-            p.BeginPath();
-            p.MoveTo(new Vector2(radius, 2.2f));
-            p.LineTo(new Vector2(r.width - radius, 2.2f));
-            p.Stroke();
-
-            // Refined warm-gold coastal rim matching the top kicker & diamonds
-            Color rim = resultLegendary
-                ? new Color(1.00f, 0.86f, 0.40f, continueHovered ? 0.98f : 0.78f)
-                : new Color(0.98f, 0.88f, 0.58f, continueHovered ? 0.94f : 0.58f);
-            p.strokeColor = rim;
-            p.lineWidth = continueHovered ? 1.5f : 1.25f;
-            DrawRoundedRect(p, body, radius);
-            p.Stroke();
+            float lineW = continueHovered ? r.width * 0.86f : r.width * 0.56f;
+            float x0 = (r.width - lineW) * 0.5f;
+            float x1 = x0 + lineW;
+            float y = r.height - 1.5f;
+            byte midA = (byte)(continueHovered ? 190 : 88);
+            var mesh = ctx.Allocate(6, 12);
+            var edge = new Color32(255, 255, 255, 0);
+            var mid = new Color32(255, 255, 255, midA);
+            float xm = r.width * 0.5f;
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x0, y, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x0, y + 1.2f, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(xm, y, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(xm, y + 1.2f, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x1, y, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x1, y + 1.2f, Vertex.nearZ), tint = edge });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(2); mesh.SetNextIndex(3);
+            mesh.SetNextIndex(0); mesh.SetNextIndex(3); mesh.SetNextIndex(1);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(4); mesh.SetNextIndex(5);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(5); mesh.SetNextIndex(3);
         }
 
         private void DrawContinueChevron(MeshGenerationContext ctx)
@@ -1964,7 +1955,7 @@ namespace Sagara.DermagaV2
             float cx = r.width * 0.5f;
             float cy = r.height * 0.5f;
             var p = ctx.painter2D;
-            p.strokeColor = new Color(1.00f, 0.88f, 0.56f, continueHovered ? 1f : 0.82f);
+            p.strokeColor = new Color(1f, 1f, 1f, continueHovered ? 1f : 0.86f);
             p.lineWidth = 1.8f;
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;

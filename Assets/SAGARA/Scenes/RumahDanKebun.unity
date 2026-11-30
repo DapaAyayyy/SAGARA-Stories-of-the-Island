@@ -8986,11 +8986,11 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
+  near clip plane: 0.1
+  far clip plane: 450
+  field of view: 42
   orthographic: 1
-  orthographic size: 4.2
+  orthographic size: 5.25
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -9014,8 +9014,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 770133864}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.4241554, y: -0, z: -0, w: 0.90558946}
-  m_LocalPosition: {x: -9.15, y: 12.35, z: 0.6000004}
+  m_LocalRotation: {x: 0.3791689, y: 0.051157784, z: -0.02100032, w: 0.92367357}
+  m_LocalPosition: {x: -10.803618, y: 15.65, z: -4.282569}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9045,7 +9045,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -9077,15 +9077,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b60c0c59d31171b42a99120badada860, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraFollow
+  sharedProfile: {fileID: 0}
+  sceneZoomMultiplier: 1
   target: {fileID: 869949173}
   boundaryTerrain: {fileID: 1766377133}
-  cameraOffset: {x: 0, y: 12, z: -20}
-  focusHeight: 0.35
-  forwardFraming: 0
-  movementLookAhead: 0.15
-  followSmoothTime: 0.14
+  cameraOffset: {x: -1.7, y: 15.2, z: -15.3}
+  focusHeight: 0.45
+  forwardFraming: 0.42
+  movementLookAhead: 0.16
+  followSmoothTime: 0.15
   minZoom: 4.2
-  maxZoom: 9
+  maxZoom: 8
+  useFocusBounds: 0
+  focusMinXZ: {x: -100, y: -100}
+  focusMaxXZ: {x: 100, y: 100}
 --- !u!1001 &780246855
 PrefabInstance:
   m_ObjectHideFlags: 0
