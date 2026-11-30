@@ -358,8 +358,8 @@ MonoBehaviour:
   menuAudio: {fileID: 1583606503}
   displayFontAsset: {fileID: 11400000, guid: 2ac51d763ef40f44d8a9e0a348707038, type: 2}
   bodyFontAsset: {fileID: 11400000, guid: 07f013260256a564bbc7bb08f4b382c3, type: 2}
-  startGameplayScenePath: Assets/SAGARA/Scenes/DermagaV2.unity
-  triggerDermagaOpeningDrone: 1
+  startGameplayScenePath: Assets/SAGARA/Scenes/RumahDanKebun.unity
+  triggerDermagaOpeningDrone: 0
   loadingScreenSeconds: 4.5
   versionLabel: Ver. 0.1
   backgroundParallaxPx: 16

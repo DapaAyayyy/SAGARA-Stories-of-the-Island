@@ -1,12 +1,22 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../../Blockout/DermagaV2/014_CoralRestoration/CoralOverlay.uss" />
     <ui:Style src="FarmingHud.uss" />
-    <ui:VisualElement class="farming-hud-root" picking-mode="Ignore">
+    <ui:VisualElement class="farming-action-hud" picking-mode="Ignore">
         <ui:VisualElement class="farming-card" picking-mode="Ignore">
-            <ui:Label name="CropName" class="crop-name" text="Wortel" picking-mode="Ignore" />
-            <ui:Label name="Stock" class="stock" text="Benih 20 · Panen 0" picking-mode="Ignore" />
-            <ui:Label name="TrashStock" class="stock" text="Sampah terkumpul 0" picking-mode="Ignore" />
-            <ui:Label name="Prompt" class="prompt" text="Dekati dan hadapkan karakter ke petak." picking-mode="Ignore" />
+            <ui:Label name="CropName" class="crop-name" picking-mode="Ignore" />
+            <ui:Label name="Stock" class="stock" picking-mode="Ignore" />
+            <ui:Label name="Hint" class="feedback" picking-mode="Ignore" />
             <ui:Label name="Feedback" class="feedback" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="ActionPrompt" class="farming-action" picking-mode="Ignore">
+            <ui:VisualElement class="coast-keycap-wrap" picking-mode="Ignore">
+                <ui:Label class="coast-keycap" text="E" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="farming-action-pill" picking-mode="Ignore">
+                <ui:VisualElement name="ActionIcon" class="coast-action-icon farming-action-icon" picking-mode="Ignore" />
+                <ui:Label name="Prompt" class="coast-action-label" style="flex-shrink: 1; white-space: normal;" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="HarvestResult" class="farming-harvest-result" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

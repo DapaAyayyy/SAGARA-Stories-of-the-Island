@@ -1,9 +1,12 @@
 using System;
+using Sagara.MainMenu;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed class CropGrowth : MonoBehaviour
 {
+    [SerializeField] private AudioSource growthAudio;
+
     public CropDefinition Definition { get; private set; }
     public int StageIndex { get; private set; }
     public bool IsWatered { get; private set; }
@@ -64,6 +67,13 @@ public sealed class CropGrowth : MonoBehaviour
         growthElapsed = 0f;
         IsWatered = false;
         ShowStage();
+
+        float sfxVolume = SagaraGameSettings.SfxVolume;
+        if (growthAudio != null && growthAudio.clip != null && sfxVolume > 0f)
+        {
+            growthAudio.PlayOneShot(growthAudio.clip, sfxVolume);
+        }
+
         Changed?.Invoke();
     }
 

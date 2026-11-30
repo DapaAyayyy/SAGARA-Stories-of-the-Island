@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../../Blockout/DermagaV2/014_CoralRestoration/CoralOverlay.uss" />
     <ui:VisualElement class="coast-sidebar" style="max-width: 88%;" picking-mode="Ignore">
+        <ui:VisualElement name="FarmingMinimapSlot" picking-mode="Ignore" />
         <ui:VisualElement name="FarmingQuestTracker" class="coast-tracker" style="display: none; max-width: 100%;" picking-mode="Ignore">
             <ui:VisualElement name="FarmingQuestScrim" class="coast-tracker-scrim" picking-mode="Ignore" />
             <ui:VisualElement class="coast-quest-heading" picking-mode="Ignore">

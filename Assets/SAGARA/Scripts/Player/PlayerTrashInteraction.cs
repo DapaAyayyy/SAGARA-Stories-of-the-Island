@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,6 +15,7 @@ public sealed class PlayerTrashInteraction : MonoBehaviour
     public string LastMessage { get; private set; } = string.Empty;
     public int LastActionFrame { get; private set; } = -1;
     public bool IsPickingUp { get; private set; }
+    public event Action Collected;
     public bool HasInteractionPriority =>
         IsPickingUp || Target != null || LastActionFrame == Time.frameCount;
     public string ActionPrompt => Target == null ? string.Empty : "[E] Ambil " + Target.DisplayName;
@@ -160,6 +162,7 @@ public sealed class PlayerTrashInteraction : MonoBehaviour
         {
             LastMessage = displayName + " dikumpulkan.";
             LastActionFrame = Time.frameCount;
+            Collected?.Invoke();
         }
     }
 
