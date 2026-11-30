@@ -536,26 +536,26 @@
 }
 
 .sagara-cinema-speaker-line {
-    width: 44px;
-    height: 1.5px;
-    background-color: rgba(252, 218, 126, 0.72);
+    width: 36px;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.45);
     margin: 0px 10px;
 }
 
 .sagara-cinema-speaker {
-    color: rgb(255, 228, 144);
-    font-size: 15px;
-    letter-spacing: 1px;
-    text-shadow: 0px 2px 4px rgba(4, 14, 22, 0.96);
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-shadow: 0px 1px 4px rgba(0, 0, 0, 0.58);
     margin: 0px;
     padding: 0px;
 }
 
 .sagara-narration {
     max-width: 96%;
-    color: rgb(255, 252, 244);
-    font-size: 23px;
-    text-shadow: 0px 2px 5px rgba(4, 14, 22, 0.98);
+    color: rgb(255, 255, 255);
+    font-size: 22px;
+    text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.65);
     white-space: normal;
     -unity-text-align: middle-center;
 }
@@ -577,61 +577,62 @@
 .sagara-cinema-key {
     flex-direction: row;
     align-items: center;
-    min-height: 46px;
-    background-color: rgba(0, 0, 0, 0);
+    min-height: 36px;
+    background-color: rgba(255, 255, 255, 0);
     border-width: 0px;
-    background-image: url("../016_SteamPolish/UI3D/Button3D_Warm.png");
-    -unity-slice-scale: 0.52px;
-    margin-left: 8px;
-    padding: 7px 18px 13px 14px;
-    transition-property: scale, translate;
+    border-radius: 8px;
+    margin-left: 10px;
+    padding: 6px 10px;
+    transition-property: scale, translate, background-color;
     transition-duration: 0.12s;
 }
 
 .sagara-cinema-key-primary {
-    background-image: url("../016_SteamPolish/UI3D/Button3D_Teal.png");
+    background-color: rgba(255, 255, 255, 0);
 }
 
 .sagara-cinema-key:hover {
-    scale: 1.06 1.06;
-    translate: 0px -3px;
+    background-color: rgba(255, 255, 255, 0.14);
+    translate: 0px -1px;
 }
 
 .sagara-cinema-key:active,
 .sagara-cinema-key.sagara-ui-pressed {
-    scale: 0.93 0.93;
-    translate: 0px 3px;
+    scale: 0.96 0.96;
+    translate: 0px 1px;
 }
 
 .sagara-cinema-keycap {
     min-width: 26px;
     height: 22px;
-    padding: 0px 6px;
-    margin-right: 7px;
-    border-radius: 6px;
-    background-color: rgb(255, 250, 236);
-    border-bottom-width: 2px;
-    border-bottom-color: rgb(186, 152, 98);
+    padding: 0px 7px;
+    margin-right: 8px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.16);
+    border-width: 1px;
+    border-bottom-width: 1.6px;
+    border-color: rgba(255, 255, 255, 0.72);
     align-items: center;
     justify-content: center;
 }
 
 .sagara-cinema-keycap-text {
-    color: rgb(52, 46, 36);
-    font-size: 12px;
+    color: rgb(255, 255, 255);
+    font-size: 11px;
     margin: 0px;
     padding: 0px;
 }
 
 .sagara-cinema-key-label {
-    color: rgb(56, 46, 32);
-    font-size: 14px;
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 13px;
+    text-shadow: 0px 1px 4px rgba(0, 0, 0, 0.55);
     margin: 0px;
     padding: 0px;
 }
 
 .sagara-cinema-key-primary .sagara-cinema-key-label {
-    color: rgb(255, 252, 244);
+    color: rgb(255, 255, 255);
 }
 
 /* ============================================================================

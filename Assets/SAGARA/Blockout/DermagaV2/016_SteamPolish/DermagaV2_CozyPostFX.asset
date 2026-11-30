@@ -15,7 +15,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.04
+    m_Value: 0.08
   contrast:
     m_OverrideState: 1
     m_Value: 7
@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: 5
+    m_Value: 13
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44,6 +44,8 @@ MonoBehaviour:
   - {fileID: 137613638604159654}
   - {fileID: -2190130779650831454}
   - {fileID: 4180383247653225036}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!114 &137613638604159654
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -102,19 +104,19 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1.18
+    m_Value: 1.12
   intensity:
     m_OverrideState: 1
-    m_Value: 0.12
+    m_Value: 0.17
   scatter:
     m_OverrideState: 1
-    m_Value: 0.55
+    m_Value: 0.6
   clamp:
     m_OverrideState: 1
     m_Value: 65472
   tint:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_Value: {r: 1, g: 0.99, b: 0.95, a: 1}
   highQualityFiltering:
     m_OverrideState: 1
     m_Value: 0

@@ -19,6 +19,8 @@ public sealed class PlayerTrashInteraction : MonoBehaviour
     public string ActionPrompt => Target == null ? string.Empty : "[E] Ambil " + Target.DisplayName;
 
     private Animator animator;
+    private bool hasPickupTrigger;
+    private float pickupStartedAt;
     private TrashPickup pendingPickup;
     private PlayerWateringInteraction wateringInteraction;
     private PlayerFarmingInteraction farmingInteraction;
@@ -30,12 +32,38 @@ public sealed class PlayerTrashInteraction : MonoBehaviour
     {
         Inventory = GetComponent<TrashInventory>();
         animator = GetComponentInChildren<Animator>();
+        hasPickupTrigger = HasTriggerParameter(animator, "Pickup");
         wateringInteraction = GetComponent<PlayerWateringInteraction>();
         farmingInteraction = GetComponent<PlayerFarmingInteraction>();
     }
 
+    private static bool HasTriggerParameter(Animator anim, string paramName)
+    {
+        if (anim == null || anim.runtimeAnimatorController == null)
+        {
+            return false;
+        }
+
+        foreach (AnimatorControllerParameter p in anim.parameters)
+        {
+            if (p.type == AnimatorControllerParameterType.Trigger && p.name == paramName)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void Update()
     {
+        if (IsPickingUp && Time.time - pickupStartedAt > 2.2f)
+        {
+            // Failsafe: never allow missing/interrupted animation events to permanently lock pickup state.
+            CollectPendingTrash();
+            ReleasePickupMovement();
+        }
+
         if (InteractionBlocked)
         {
             Target = null;
@@ -84,17 +112,32 @@ public sealed class PlayerTrashInteraction : MonoBehaviour
 
     public bool TryPickupTarget()
     {
-        if (IsPickingUp || animator == null || Inventory == null || InteractionBlocked)
+        if (IsPickingUp || Inventory == null || InteractionBlocked)
             return false;
 
         Target = FindTarget();
         if (Target == null)
             return false;
 
+        // If this scene's AnimatorController has no "Pickup" trigger (e.g. DermagaV2's DermagaMCQuest),
+        // collect directly without locking IsPickingUp waiting for an animation event that will never fire.
+        if (animator == null || !hasPickupTrigger)
+        {
+            TrashPickup immediate = Target;
+            Target = null;
+            if (!immediate.TryCollect(Inventory))
+                return false;
+
+            LastMessage = immediate.DisplayName + " dikumpulkan.";
+            LastActionFrame = Time.frameCount;
+            return true;
+        }
+
         pendingPickup = Target;
         Target = null;
 
         IsPickingUp = true;
+        pickupStartedAt = Time.time;
         LastActionFrame = Time.frameCount;
 
         animator.SetBool("isWalking", false);

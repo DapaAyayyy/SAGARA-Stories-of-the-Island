@@ -1,0 +1,296 @@
+fileFormatVersion: 2
+guid: 47aadfd557ba51b4394d1e2210c38b53
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_AndesiteStone
+    second: {fileID: 2100000, guid: f5da7e04e4ecaf24c8c8771dc437fd77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_BambooWeave
+    second: {fileID: 2100000, guid: e088ca336dae6c14982e784eda4a518e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_BrassGold
+    second: {fileID: 2100000, guid: 7a72e3fc6a002104da9f32cdab3fec21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CleanStone
+    second: {fileID: 2100000, guid: 4731d7aa5530d7c43a4331993e06dd58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CoastalTeal
+    second: {fileID: 2100000, guid: f4e366c48d24a3a438b92ce2dd972afb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CoralFabric
+    second: {fileID: 2100000, guid: 05d66ce91373319459668c581c2da8c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CozyTerracottaRoof
+    second: {fileID: 2100000, guid: c50bec0972a1da7488d2eab54ec4ffb7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CozyTrimWood
+    second: {fileID: 2100000, guid: 018391c38fecb3d448adbd7627cf40e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CozyWarmCream
+    second: {fileID: 2100000, guid: 2bef0f5d5d3d4ef4f8d93c825f726c9a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CozyWarmWood
+    second: {fileID: 2100000, guid: dced324fc2007b84db578f75849574c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CreamCanvas
+    second: {fileID: 2100000, guid: 5ec1a8b9ca1714442916d5fa266941b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CreamPlaster
+    second: {fileID: 2100000, guid: 476f68c8913f02f41ad1bad0dc70f9b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_DarkTeak
+    second: {fileID: 2100000, guid: 224de8a576973a0489e255d79d34fed2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_DustyTerracotta
+    second: {fileID: 2100000, guid: 6b1f326e8d41f2b469c270cc67f3fff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FlowerCoral
+    second: {fileID: 2100000, guid: 9a67fcfec0e46c746a4d481615d56a1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FlowerCream
+    second: {fileID: 2100000, guid: ded055b83902ca34c90a98563f2ad76b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FlowerGold
+    second: {fileID: 2100000, guid: aa3af5ed16acbcb4e909775f06bd88fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FoliageDeep
+    second: {fileID: 2100000, guid: 1b038034ec130a248b3e283760b40a3b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FoliageGreen
+    second: {fileID: 2100000, guid: 29ba7fb50fafaf1478216e2f80dc0c50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_HoneyTeak
+    second: {fileID: 2100000, guid: 2bbc0b3be7de59c4896f16213e8e75d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_Limestone
+    second: {fileID: 2100000, guid: a16877bf164d04d40b9aecc728639733, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_Rope
+    second: {fileID: 2100000, guid: 57e577d36de15904caa16e7a007a8bad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_SoftPeachPlaster
+    second: {fileID: 2100000, guid: 8bffcdd5adc904541b100d26e81a029c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_SoftSagePlaster
+    second: {fileID: 2100000, guid: 6f4c0d1a454315249a5fe80867372d9a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TealSlateRoof
+    second: {fileID: 2100000, guid: 98ae00c724740a84d8c9e52349392624, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TerracottaFloor
+    second: {fileID: 2100000, guid: 9dc4e65867b4eb545a1927827d63aea1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TerracottaRoof
+    second: {fileID: 2100000, guid: 187caecd91584fa4796b1ec84ef9b78a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TrailEarth
+    second: {fileID: 2100000, guid: 778a9df43b727c44abc81b334255a26d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WarmSandPlaster
+    second: {fileID: 2100000, guid: d471669472f26d14e8c2651324b762d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WarmSandstone
+    second: {fileID: 2100000, guid: f8d758b3b02a3b84e80b71af501a9496, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WarmWindowGlow
+    second: {fileID: 2100000, guid: 03422b9b7ffdfb542849bce144964f18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WhiteColumn
+    second: {fileID: 2100000, guid: 6130d9533a8cb5a4c9f9292df8773200, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WovenThatch
+    second: {fileID: 2100000, guid: b515970a5b44df348ac8140790e6b791, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fest_CoconutGreen
+    second: {fileID: 2100000, guid: a2107a460eec79645b84ba2bda87bcac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fest_EmberGlow
+    second: {fileID: 2100000, guid: 3fd4bd705fd4d974295c592b6d91a911, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fest_GrilledFish
+    second: {fileID: 2100000, guid: ad85ba21420641f468c2729c16be4976, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fest_IronGrate
+    second: {fileID: 2100000, guid: 6226298ab3d734248bca8442cf0c722f, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

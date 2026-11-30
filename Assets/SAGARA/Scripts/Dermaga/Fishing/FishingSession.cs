@@ -371,7 +371,7 @@ namespace Sagara.Dermaga.Fishing
             arrowElapsed = 0;
             presentation?.InputFeedback(correct);
 
-            if (Round.Complete)
+            if (Round.Complete || (Selected != null && FishingRules.Succeeds(Round.Score, Selected.minimumScore)))
             {
                 Resolve();
             }

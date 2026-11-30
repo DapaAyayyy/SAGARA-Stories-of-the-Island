@@ -177,6 +177,15 @@ namespace Sagara.DermagaV2
             }
             if (!sharedPanel)
             {
+                var villageHud = FindFirstObjectByType<VillageHud>();
+                if (villageHud)
+                {
+                    var hudDoc = villageHud.GetComponent<UIDocument>();
+                    if (hudDoc && hudDoc.panelSettings) sharedPanel = hudDoc.panelSettings;
+                }
+            }
+            if (!sharedPanel)
+            {
                 sharedPanel = ScriptableObject.CreateInstance<PanelSettings>();
                 sharedPanel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
                 sharedPanel.referenceResolution = new Vector2Int(1280, 720);
@@ -240,12 +249,18 @@ namespace Sagara.DermagaV2
         {
             if (hudBtnRoot == null) return;
 
+            bool festivalSeqActive =
+                Sagara.Village.Festival.FestivalFlowController.Active != null &&
+                Sagara.Village.Festival.FestivalFlowController.Active.IsSequenceActive;
+
             bool blockedByOverlay =
                 returningToMainMenu ||
                 SagaraSceneTransition.IsTransitioning ||
                 DermagaOpeningDroneCinematic.IsPlaying ||
                 DermagaCoral3DCutscene.IsPlaying ||
                 DermagaCoralVideoCutscene.IsPlaying ||
+                FestivalEnding.IsAnyPlaying ||
+                festivalSeqActive ||
                 (expedition != null && expedition.OverlayOpen);
 
             hudBtnRoot.style.display = (blockedByOverlay || layer != PauseLayer.Closed)
@@ -282,10 +297,16 @@ namespace Sagara.DermagaV2
             if (layer == PauseLayer.ExitConfirm) { CloseExitConfirm(); return; }
             if (layer == PauseLayer.Settings) { RequestCloseSettings(); return; }
 
+            bool festivalSeqActive =
+                Sagara.Village.Festival.FestivalFlowController.Active != null &&
+                Sagara.Village.Festival.FestivalFlowController.Active.IsSequenceActive;
+
             bool busy =
                 DermagaOpeningDroneCinematic.IsPlaying ||
                 DermagaCoral3DCutscene.IsPlaying ||
                 DermagaCoralVideoCutscene.IsPlaying ||
+                FestivalEnding.IsAnyPlaying ||
+                festivalSeqActive ||
                 (expedition != null && expedition.OverlayOpen) ||
                 (dialogue != null && dialogue.IsTalking) ||
                 (fishing != null && fishing.State != FishingState.Idle);

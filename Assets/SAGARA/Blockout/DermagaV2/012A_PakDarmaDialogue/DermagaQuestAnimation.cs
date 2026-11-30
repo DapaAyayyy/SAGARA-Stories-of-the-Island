@@ -41,6 +41,13 @@ namespace Sagara.DermagaV2
                 bone => bone.name.EndsWith(":RightHand", StringComparison.Ordinal));
         }
 
+        private bool IsNearGround()
+        {
+            if (character == null) return false;
+            if (character.isGrounded) return true;
+            return Physics.Raycast(character.transform.position + Vector3.up * 0.25f, Vector3.down, 0.85f);
+        }
+
         private void Update()
         {
             if (Busy)
@@ -49,10 +56,17 @@ namespace Sagara.DermagaV2
                 return;
             }
 
-            if (!quest.ReadyForPickup || !collector.enabled || !collector.Target || !character.isGrounded
-                || Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
-                return;
+                TryTriggerPickup();
+            }
+        }
+
+        internal bool TryTriggerPickup()
+        {
+            if (Busy || !quest || !quest.ReadyForPickup || !collector || !collector.enabled || !collector.Target || !IsNearGround())
+            {
+                return false;
             }
 
             // Consume this pickup before the shared collector's Update. Recheck the target at contact.
@@ -65,6 +79,7 @@ namespace Sagara.DermagaV2
                     target.TryCollect(collector.Inventory);
                 }
             });
+            return true;
         }
 
         private void LateUpdate()

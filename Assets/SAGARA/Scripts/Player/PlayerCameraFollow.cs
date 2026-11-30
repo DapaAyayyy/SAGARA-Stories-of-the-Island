@@ -1,3 +1,4 @@
+using Sagara.CameraSystem;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,26 +6,58 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public sealed class PlayerCameraFollow : MonoBehaviour
 {
+    [Header("Shared Gameplay Camera Profile (Single Source of Truth)")]
+    [SerializeField] private SagaraGameplayCameraProfile sharedProfile;
+    [Tooltip("Compensates for scenes whose player prefab uses a different world scale (e.g. 1.15 in DermagaV2 so screen-space character size matches 1:1).")]
+    [SerializeField, Min(0.5f)] private float sceneZoomMultiplier = 1f;
+
+    [Header("Target & Scene-Specific Framing")]
     [SerializeField] private CharacterController target;
     [SerializeField] private Terrain boundaryTerrain;
-    [SerializeField] private Vector3 cameraOffset = new Vector3(0f, 12f, -10f);
-    [SerializeField] private float focusHeight = 0.35f;
-    [SerializeField, Min(0f)] private float forwardFraming = 0f;
-    [SerializeField, Min(0f)] private float movementLookAhead = 0.15f;
-    [SerializeField, Min(0.01f)] private float followSmoothTime = 0.14f;
+    [SerializeField] private Vector3 cameraOffset = new Vector3(-1.70f, 15.20f, -15.30f);
+    [SerializeField] private float focusHeight = 0.45f;
+    [SerializeField, Min(0f)] private float forwardFraming = 0.42f;
+    [SerializeField, Min(0f)] private float movementLookAhead = 0.16f;
+    [SerializeField, Min(0.01f)] private float followSmoothTime = 0.15f;
     [SerializeField, Min(0.01f)] private float minZoom = 4.2f;
-    [SerializeField, Min(0.01f)] private float maxZoom = 9f;
+    [SerializeField, Min(0.01f)] private float maxZoom = 8.0f;
+
+    [Header("Manual Gate/Map Focus Bounds")]
+    [SerializeField] private bool useFocusBounds;
+    [SerializeField] private Vector2 focusMinXZ = new Vector2(-100f, -100f);
+    [SerializeField] private Vector2 focusMaxXZ = new Vector2(100f, 100f);
 
     private Camera view;
     private Vector3 cameraVelocity;
     private Vector3 cameraLead;
     private Vector3 cameraLeadVelocity;
     private float zoom;
+    private bool initialized;
+
+    public SagaraGameplayCameraProfile SharedProfile => sharedProfile;
+    public float EffectiveMinZoom => minZoom;
+    public float EffectiveMaxZoom => maxZoom;
+    public float CurrentTargetZoom => zoom;
 
     private void Awake()
     {
         view = GetComponent<Camera>();
-        zoom = Mathf.Clamp(view.orthographicSize, minZoom, maxZoom);
+        ApplySharedProfile(resetZoomToDefault: true);
+        initialized = true;
+    }
+
+    private void OnEnable()
+    {
+        if (!view) view = GetComponent<Camera>();
+        // Whenever re-enabled after a specialized camera (speech, dialogue, fishing, grill, cinematic),
+        // guarantee the standard gameplay camera projection, orientation, and zoom bounds are restored cleanly.
+        if (initialized)
+        {
+            ApplySharedProfile(resetZoomToDefault: false);
+            cameraVelocity = Vector3.zero;
+            cameraLead = Vector3.zero;
+            cameraLeadVelocity = Vector3.zero;
+        }
     }
 
     private void Start()
@@ -40,6 +73,76 @@ public sealed class PlayerCameraFollow : MonoBehaviour
         }
 
         transform.position = ClampToTerrain(GetFocusPosition() + cameraOffset);
+    }
+
+    /// <summary>
+    /// Restores the shared standard gameplay camera state cleanly after a specialized camera
+    /// (dialogue, minigame, cinematic, or boat sequence) finishes.
+    /// </summary>
+    public void RestoreGameplayCamera(bool snapPosition = false, bool resetZoomToDefault = false)
+    {
+        if (!view) view = GetComponent<Camera>();
+        ApplySharedProfile(resetZoomToDefault);
+        cameraVelocity = Vector3.zero;
+        cameraLead = Vector3.zero;
+        cameraLeadVelocity = Vector3.zero;
+
+        if (view && view.orthographic)
+        {
+            view.orthographicSize = zoom;
+        }
+
+        if (cameraOffset.sqrMagnitude > 0f)
+        {
+            transform.rotation = Quaternion.LookRotation(-cameraOffset);
+        }
+
+        if (snapPosition && target != null)
+        {
+            transform.position = ClampToTerrain(GetFocusPosition() + cameraOffset);
+        }
+    }
+
+    public void ApplySharedProfile(bool resetZoomToDefault)
+    {
+        if (!view) view = GetComponent<Camera>();
+        float mult = Mathf.Max(0.5f, sceneZoomMultiplier);
+
+        if (sharedProfile != null)
+        {
+            cameraOffset = sharedProfile.cameraOffset;
+            focusHeight = sharedProfile.focusHeight;
+            forwardFraming = sharedProfile.forwardFraming;
+            movementLookAhead = sharedProfile.movementLookAhead;
+            followSmoothTime = sharedProfile.followSmoothTime;
+            minZoom = sharedProfile.minZoom * mult;
+            maxZoom = sharedProfile.maxZoom * mult;
+
+            if (view != null)
+            {
+                view.orthographic = sharedProfile.orthographic;
+                view.fieldOfView = sharedProfile.perspectiveFov;
+                view.nearClipPlane = sharedProfile.nearClipPlane;
+                view.farClipPlane = sharedProfile.farClipPlane;
+                if (resetZoomToDefault)
+                {
+                    zoom = Mathf.Clamp(sharedProfile.defaultOrthoSize * mult, minZoom, maxZoom);
+                    view.orthographicSize = zoom;
+                }
+                else
+                {
+                    zoom = Mathf.Clamp(zoom > 0.1f ? zoom : sharedProfile.defaultOrthoSize * mult, minZoom, maxZoom);
+                    if (view.orthographic)
+                    {
+                        view.orthographicSize = zoom;
+                    }
+                }
+            }
+        }
+        else if (view != null)
+        {
+            zoom = Mathf.Clamp(resetZoomToDefault ? view.orthographicSize : (zoom > 0.1f ? zoom : view.orthographicSize), minZoom, maxZoom);
+        }
     }
 
     private void LateUpdate()
@@ -83,7 +186,13 @@ public sealed class PlayerCameraFollow : MonoBehaviour
     private Vector3 GetFocusPosition()
     {
         Vector3 forward = Vector3.ProjectOnPlane(-cameraOffset, Vector3.up).normalized;
-        return target.transform.position + Vector3.up * focusHeight + forward * forwardFraming;
+        Vector3 focus = target.transform.position + Vector3.up * focusHeight + forward * forwardFraming;
+        if (useFocusBounds)
+        {
+            focus.x = Mathf.Clamp(focus.x, focusMinXZ.x, focusMaxXZ.x);
+            focus.z = Mathf.Clamp(focus.z, focusMinXZ.y, focusMaxXZ.y);
+        }
+        return focus;
     }
 
     private Vector3 ClampToTerrain(Vector3 position)
@@ -148,5 +257,16 @@ public sealed class PlayerCameraFollow : MonoBehaviour
     {
         minZoom = Mathf.Max(0.01f, minZoom);
         maxZoom = Mathf.Max(minZoom, maxZoom);
+        sceneZoomMultiplier = Mathf.Max(0.5f, sceneZoomMultiplier);
+        if (sharedProfile != null)
+        {
+            cameraOffset = sharedProfile.cameraOffset;
+            focusHeight = sharedProfile.focusHeight;
+            forwardFraming = sharedProfile.forwardFraming;
+            movementLookAhead = sharedProfile.movementLookAhead;
+            followSmoothTime = sharedProfile.followSmoothTime;
+            minZoom = sharedProfile.minZoom * sceneZoomMultiplier;
+            maxZoom = sharedProfile.maxZoom * sceneZoomMultiplier;
+        }
     }
 }

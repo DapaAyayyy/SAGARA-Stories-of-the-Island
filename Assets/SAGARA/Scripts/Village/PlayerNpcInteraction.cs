@@ -145,10 +145,12 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
             return;
         }
 
-        // Jangan berebut tombol E dengan papan informasi atau sampah yang bisa diambil.
+        // Jangan berebut tombol E dengan papan informasi, sampah, atau alur aktif Festival Bahari.
+        var festivalFlow = Sagara.Village.Festival.FestivalFlowController.Active;
+        bool flowBusy = festivalFlow != null && (festivalFlow.IsSequenceActive || festivalFlow.TryGetCustomAction(transform, out _, out _));
         bool boardBusy = infoBoard != null && (infoBoard.IsReading || infoBoard.Target != null);
         bool trashBusy = trash != null && trash.isActiveAndEnabled && trash.HasInteractionPriority;
-        Target = boardBusy || trashBusy ? null : FindTarget();
+        Target = flowBusy || boardBusy || trashBusy ? null : FindTarget();
         if (Target != null && keyboard.eKey.wasPressedThisFrame)
         {
             StartTalk(Target);
@@ -217,6 +219,13 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
 
     private void StartTalk(NpcDialogue npc)
     {
+        var festivalFlow = Sagara.Village.Festival.FestivalFlowController.Active;
+        if (festivalFlow != null && festivalFlow.TryInterceptNpcTalk(npc))
+        {
+            Target = null;
+            return;
+        }
+
         Speaker = npc;
         Target = null;
         askedTopics.Clear();

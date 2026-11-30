@@ -1,0 +1,401 @@
+fileFormatVersion: 2
+guid: 412fb296773ae5649b443d5e3729f02c
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_AndesiteStone
+    second: {fileID: 2100000, guid: f5da7e04e4ecaf24c8c8771dc437fd77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_BambooWeave
+    second: {fileID: 2100000, guid: e088ca336dae6c14982e784eda4a518e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_BrassGold
+    second: {fileID: 2100000, guid: 7a72e3fc6a002104da9f32cdab3fec21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CleanStone
+    second: {fileID: 2100000, guid: 4731d7aa5530d7c43a4331993e06dd58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CoastalTeal
+    second: {fileID: 2100000, guid: f4e366c48d24a3a438b92ce2dd972afb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CreamCanvas
+    second: {fileID: 2100000, guid: 5ec1a8b9ca1714442916d5fa266941b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_CreamPlaster
+    second: {fileID: 2100000, guid: 476f68c8913f02f41ad1bad0dc70f9b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_DarkTeak
+    second: {fileID: 2100000, guid: 224de8a576973a0489e255d79d34fed2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FlowerCoral
+    second: {fileID: 2100000, guid: 9a67fcfec0e46c746a4d481615d56a1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FlowerGold
+    second: {fileID: 2100000, guid: aa3af5ed16acbcb4e909775f06bd88fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FoliageDeep
+    second: {fileID: 2100000, guid: 1b038034ec130a248b3e283760b40a3b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_FoliageGreen
+    second: {fileID: 2100000, guid: 29ba7fb50fafaf1478216e2f80dc0c50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_HoneyTeak
+    second: {fileID: 2100000, guid: 2bbc0b3be7de59c4896f16213e8e75d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_Limestone
+    second: {fileID: 2100000, guid: a16877bf164d04d40b9aecc728639733, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_Rope
+    second: {fileID: 2100000, guid: 57e577d36de15904caa16e7a007a8bad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_SoftPeachPlaster
+    second: {fileID: 2100000, guid: 8bffcdd5adc904541b100d26e81a029c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_SoftSagePlaster
+    second: {fileID: 2100000, guid: 6f4c0d1a454315249a5fe80867372d9a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TealSlateRoof
+    second: {fileID: 2100000, guid: 98ae00c724740a84d8c9e52349392624, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TerracottaFloor
+    second: {fileID: 2100000, guid: 9dc4e65867b4eb545a1927827d63aea1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TerracottaRoof
+    second: {fileID: 2100000, guid: 187caecd91584fa4796b1ec84ef9b78a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_TrailEarth
+    second: {fileID: 2100000, guid: 778a9df43b727c44abc81b334255a26d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WarmSandPlaster
+    second: {fileID: 2100000, guid: d471669472f26d14e8c2651324b762d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WarmWindowGlow
+    second: {fileID: 2100000, guid: 03422b9b7ffdfb542849bce144964f18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WhiteColumn
+    second: {fileID: 2100000, guid: 6130d9533a8cb5a4c9f9292df8773200, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arch_WovenThatch
+    second: {fileID: 2100000, guid: b515970a5b44df348ac8140790e6b791, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_CoconutBrown
+    second: {fileID: 2100000, guid: 695a6e6f9e2542c4a866685b499a3be9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_CoconutGreen
+    second: {fileID: 2100000, guid: 75e7810bd38bfdc458ae6bbfbe4dddfb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_CoralFlag
+    second: {fileID: 2100000, guid: 9b9abcf74773f9b46958f8b3cd667d59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_SandShadow
+    second: {fileID: 2100000, guid: 3d08dec347e6287409cc3d7602f03a65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_Sandcastle
+    second: {fileID: 2100000, guid: 04db4bb3513c9fb4c8263918619feeee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_Seashell
+    second: {fileID: 2100000, guid: 7da971a9e0cc05c4a9d28aed505a1503, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_SeashellPeach
+    second: {fileID: 2100000, guid: 6a576e2a13548a848b3bfc366754696e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_StarOrange
+    second: {fileID: 2100000, guid: 4a3c779c15b3fe94a8665569211c3253, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_StarPink
+    second: {fileID: 2100000, guid: e3f6734d812025645be2e8a258ee5ad6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_TealBucket
+    second: {fileID: 2100000, guid: 9a48e576134720c46bd9a4428535aac9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Beach_WoodStick
+    second: {fileID: 2100000, guid: 20de267de31066e439098c00be76842b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Coconut
+    second: {fileID: 2100000, guid: c952c730f26872e4997af4b6ac98a404, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Coconut_Natural
+    second: {fileID: 2100000, guid: fe9399d822f35bf41a5147d362ae3d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_BushCozy
+    second: {fileID: 2100000, guid: 86b920dd97409f04387e71542c8221b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopyEmerald
+    second: {fileID: 2100000, guid: 13f767383b92d954194e6e2d8c49c231, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopyEmerald_SolidTree
+    second: {fileID: 2100000, guid: 71c7be77bfe526a4d811493a5d50d777, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopyJade
+    second: {fileID: 2100000, guid: 3ae697e62c2654a489c5e2fb688a674f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopyJade_SolidTree
+    second: {fileID: 2100000, guid: 009422cfe3155cf4e89c25ea70de8884, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopySunlit
+    second: {fileID: 2100000, guid: 017e677ce832dd34380369606c06205e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_CanopySunlit_SolidTree
+    second: {fileID: 2100000, guid: 8530c5f79f5e69642996af61c4b5d516, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_GrassTuft
+    second: {fileID: 2100000, guid: 9930361ec11ec1842a674f03572c957d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_Mangrove
+    second: {fileID: 2100000, guid: c06aaa70143b40c42ae4bc39a092ff97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_TwistedCoastal
+    second: {fileID: 2100000, guid: 8d458944df3f22942b9af72003e31271, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Foliage_Understory
+    second: {fileID: 2100000, guid: c3dae98261a4bbb46bd77f8de825cf4b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Fruit_TropicalOrange
+    second: {fileID: 2100000, guid: d94a0e0f0cefc284b9fff314d85bf574, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_PalmBark
+    second: {fileID: 2100000, guid: e28288996428c5248abb609f11f001ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_PalmBark_Natural
+    second: {fileID: 2100000, guid: bed3b4560febad34ba83f28045bd62d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_PalmFrond_Natural
+    second: {fileID: 2100000, guid: 8923e6876d27e5e49af0b29c26fc18ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_PalmFronds
+    second: {fileID: 2100000, guid: 07c7280201ae2964fb938c941a2a15ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Rock_CoastalLimestone
+    second: {fileID: 2100000, guid: 9430999aead57434b8aab805d6333cac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_Rock_ForestMossy
+    second: {fileID: 2100000, guid: f1c5c7d8fa27f8b4cbf98c786199cb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_StylizedTerrain
+    second: {fileID: 2100000, guid: 40eb56b7d4f440041a910b1f54492d97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SAGARA_TreeBark_Tropical
+    second: {fileID: 2100000, guid: 8e6aa369d121d6743a36cc13d846d7df, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 1
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -75,10 +75,13 @@ public sealed class DermagaCameraPresentation : MonoBehaviour
 
         // subsequently contributes its existing 0.007f factor once.
         float current = (float)zoomField.GetValue(follow);
+        float minZ = follow.SharedProfile != null ? follow.EffectiveMinZoom : minimumZoom;
+        float maxZ = follow.SharedProfile != null ? follow.EffectiveMaxZoom : maximumZoom;
+        float wheelStep = follow.SharedProfile != null ? follow.SharedProfile.zoomPerWheelStep : zoomPerWheelStep;
         float target = Mathf.Clamp(
-            current - wheel * (zoomPerWheelStep - 0.007f),
-            minimumZoom,
-            maximumZoom
+            current - wheel * (wheelStep - 0.007f),
+            minZ,
+            maxZ
         );
         zoomField.SetValue(follow, target);
     }
