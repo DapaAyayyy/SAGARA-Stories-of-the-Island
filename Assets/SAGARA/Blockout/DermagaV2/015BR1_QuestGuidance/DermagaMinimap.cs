@@ -106,41 +106,8 @@ namespace Sagara.DermagaV2
             ink.MarkDirtyRepaint();
         }
 
-        private static void DrawFalloff(MeshGenerationContext context)
-        {
-            Rect bounds = context.visualElement.contentRect;
-            Vector2 center = bounds.center;
-            float radius = Mathf.Min(bounds.width, bounds.height) * .5f;
-            if (radius <= 0f)
-            {
-                return;
-            }
-
-            // Genshin-style soft translucent feathered rim vignette (light & airy, never muddy black)
-            var mesh = context.Allocate(ShadeSegments * 2, ShadeSegments * 6);
-            var inside = new Color32(16, 44, 58, 0);
-            var edge = new Color32(14, 38, 52, 92);
-            for (int i = 0; i < ShadeSegments; i++)
-            {
-                float angle = 2f * Mathf.PI * i / ShadeSegments;
-                Vector2 unit = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                Vector2 inner = center + unit * (radius * .68f);
-                Vector2 outer = center + unit * radius;
-                mesh.SetNextVertex(new Vertex { position = new Vector3(inner.x, inner.y, Vertex.nearZ), tint = inside });
-                mesh.SetNextVertex(new Vertex { position = new Vector3(outer.x, outer.y, Vertex.nearZ), tint = edge });
-            }
-            for (int i = 0; i < ShadeSegments; i++)
-            {
-                ushort inner = (ushort)(2 * i);
-                ushort next = (ushort)(2 * ((i + 1) % ShadeSegments));
-                mesh.SetNextIndex(inner);
-                mesh.SetNextIndex((ushort)(inner + 1));
-                mesh.SetNextIndex((ushort)(next + 1));
-                mesh.SetNextIndex(inner);
-                mesh.SetNextIndex((ushort)(next + 1));
-                mesh.SetNextIndex(next);
-            }
-        }
+        private static void DrawFalloff(MeshGenerationContext context) =>
+            Sagara.UI.SagaraUiDrawing.DrawAnnularVignette(context, ShadeSegments, 0.68f);
 
         private static void DrawBezel(MeshGenerationContext context)
         {
@@ -282,15 +249,8 @@ namespace Sagara.DermagaV2
             painter.Fill();
         }
 
-        private static void DrawDiamond(Painter2D painter, Vector2 at, float size)
-        {
-            painter.BeginPath();
-            painter.MoveTo(at + Vector2.up * size);
-            painter.LineTo(at + Vector2.right * size);
-            painter.LineTo(at - Vector2.up * size);
-            painter.LineTo(at - Vector2.right * size);
-            painter.ClosePath();
-        }
+        private static void DrawDiamond(Painter2D painter, Vector2 at, float size) =>
+            Sagara.UI.SagaraUiDrawing.DrawDiamond(painter, at, size);
 
         private static void DrawPlayerArrow(Painter2D painter, Vector2 c, Vector2 fwd, Vector2 side, float tipLen, float wing)
         {

@@ -288,12 +288,13 @@ public sealed class FestivalEnding : MonoBehaviour
             var seg = segments[segIdx];
             if (chapterLabel != null) chapterLabel.text = seg.label;
 
-            // Mulai segmen berikutnya dengan interpolasi mulus dari posisi kamera saat ini bila transisi segmen
-            Vector3 startPos = segIdx == 0 ? cam.transform.position : seg.posA;
+            // Mulai segmen berikutnya dengan interpolasi mulus dari posisi & FOV kamera saat ini (tanpa snap!)
+            Vector3 startPos = cam.transform.position;
             Quaternion startRot = cam.transform.rotation;
+            float startFov = cam.fieldOfView;
 
-            // Untuk perpindahan antar segmen (idx > 0 atau loop ulang), lakukan cross-glide halus 1.8 detik
-            if (Vector3.Distance(cam.transform.position, seg.posA) > 1.2f)
+            // Untuk perpindahan antar segmen (idx > 0 atau loop ulang), lakukan cross-glide halus 2.2 detik
+            if (Vector3.Distance(startPos, seg.posA) > 1.2f)
             {
                 Quaternion targetInitRot = Quaternion.LookRotation(seg.lookA - seg.posA, Vector3.up);
                 float blend = 0f;
@@ -301,6 +302,7 @@ public sealed class FestivalEnding : MonoBehaviour
                 {
                     blend = Mathf.Min(1f, blend + Time.unscaledDeltaTime / 2.2f);
                     float b = Mathf.SmoothStep(0f, 1f, blend);
+                    cam.fieldOfView = Mathf.Lerp(startFov, seg.fov, b);
                     cam.transform.SetPositionAndRotation(Vector3.Lerp(startPos, seg.posA, b), Quaternion.Slerp(startRot, targetInitRot, b));
                     yield return null;
                 }
@@ -602,30 +604,8 @@ public sealed class FestivalEnding : MonoBehaviour
         p.Stroke();
     }
 
-    private static void DrawDiamondIcon(MeshGenerationContext ctx)
-    {
-        Vector2 c = ctx.visualElement.contentRect.center;
-        var p = ctx.painter2D;
-        p.fillColor = new Color(0.98f, 0.78f, 0.28f);
-        p.strokeColor = new Color(0.36f, 0.22f, 0.06f);
-        p.lineWidth = 1.4f;
-        Diamond(p, c, 7.2f);
-        p.Fill();
-        p.Stroke();
-        p.fillColor = new Color(1f, 0.98f, 0.88f);
-        Diamond(p, c, 3.2f);
-        p.Fill();
-    }
-
-    private static void Diamond(Painter2D p, Vector2 c, float size)
-    {
-        p.BeginPath();
-        p.MoveTo(c + Vector2.up * size);
-        p.LineTo(c + Vector2.right * size);
-        p.LineTo(c - Vector2.up * size);
-        p.LineTo(c - Vector2.right * size);
-        p.ClosePath();
-    }
+    private static void DrawDiamondIcon(MeshGenerationContext ctx) =>
+        Sagara.UI.SagaraUiDrawing.DrawDiamondIcon(ctx, 7.2f, 3.2f);
 
     // =========================================================================
     // HELPER UI & COROUTINE

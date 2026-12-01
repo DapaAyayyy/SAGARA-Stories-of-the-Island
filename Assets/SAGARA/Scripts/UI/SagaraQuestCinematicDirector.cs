@@ -355,6 +355,7 @@ namespace Sagara.UI
             cam.orthographic = false;
             for (int i = 0; i < shots.Length; i++)
             {
+                if (skipRequested) break;
                 Shot s = shots[i];
                 kickerLabel.text = s.kicker;
                 captionLabel.text = s.caption;

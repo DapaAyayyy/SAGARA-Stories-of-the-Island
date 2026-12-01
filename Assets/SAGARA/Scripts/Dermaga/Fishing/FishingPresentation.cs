@@ -22,6 +22,11 @@ namespace Sagara.Dermaga.Fishing
         public Material bobberMaterial;
         public Material auraTemplate;
         public AudioSource audioSource;
+        [Tooltip("Mute procedural prototype beeps automatically when the studio DermagaFishingHud SFX is active.")]
+        public bool muteProceduralWhenStudioHudActive = true;
+
+        bool studioHudChecked;
+        bool studioHudPresent;
 
         // Session visual instances.
         GameObject root;
@@ -404,6 +409,20 @@ namespace Sagara.Dermaga.Fishing
 
         void Tone(int index)
         {
+            if (muteProceduralWhenStudioHudActive)
+            {
+                if (!studioHudChecked)
+                {
+                    studioHudChecked = true;
+                    studioHudPresent = FindFirstObjectByType<Sagara.DermagaV2.DermagaFishingHud>() != null;
+                }
+
+                if (studioHudPresent)
+                {
+                    return;
+                }
+            }
+
             if (audioSource != null && tones.Count > index)
             {
                 audioSource.PlayOneShot(tones[index]);

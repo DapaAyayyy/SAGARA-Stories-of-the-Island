@@ -648,17 +648,7 @@ public sealed class VillageHud : MonoBehaviour
         }
 
         Vector3 worldPoint = target.position + Vector3.up * 0.9f;
-        Vector3 point = cam.WorldToViewportPoint(worldPoint);
-        var direction = new Vector2(point.x - .5f, .5f - point.y);
-        markerOffscreen = point.z <= 0.05f || Mathf.Abs(direction.x) > .43f || Mathf.Abs(direction.y) > .41f;
-        if (markerOffscreen)
-        {
-            Vector3 local = cam.transform.InverseTransformPoint(worldPoint);
-            var camDir = new Vector2(local.x, -local.y);
-            direction = camDir.sqrMagnitude > 0.0001f ? camDir.normalized : Vector2.up;
-            float fit = Mathf.Max(Mathf.Abs(direction.x) / .43f, Mathf.Abs(direction.y) / .41f);
-            direction /= Mathf.Max(.01f, fit);
-        }
+        Vector2 direction = Sagara.UI.SagaraUiDrawing.ProjectWorldWaypoint(cam, worldPoint, out markerOffscreen);
 
         float width = container.layout.width;
         float height = container.layout.height;
@@ -872,31 +862,11 @@ public sealed class VillageHud : MonoBehaviour
         p.Fill();
     }
 
-    private static void DrawRoundedRect(Painter2D p, Rect rect, float radius)
-    {
-        float r = Mathf.Min(radius, Mathf.Min(rect.width, rect.height) * 0.5f);
-        p.BeginPath();
-        p.MoveTo(new Vector2(rect.xMin + r, rect.yMin));
-        p.LineTo(new Vector2(rect.xMax - r, rect.yMin));
-        p.Arc(new Vector2(rect.xMax - r, rect.yMin + r), r, 270f, 360f, ArcDirection.Clockwise);
-        p.LineTo(new Vector2(rect.xMax, rect.yMax - r));
-        p.Arc(new Vector2(rect.xMax - r, rect.yMax - r), r, 0f, 90f, ArcDirection.Clockwise);
-        p.LineTo(new Vector2(rect.xMin + r, rect.yMax));
-        p.Arc(new Vector2(rect.xMin + r, rect.yMax - r), r, 90f, 180f, ArcDirection.Clockwise);
-        p.LineTo(new Vector2(rect.xMin, rect.yMin + r));
-        p.Arc(new Vector2(rect.xMin + r, rect.yMin + r), r, 180f, 270f, ArcDirection.Clockwise);
-        p.ClosePath();
-    }
+    private static void DrawRoundedRect(Painter2D p, Rect rect, float radius) =>
+        Sagara.UI.SagaraUiDrawing.DrawRoundedRect(p, rect, radius);
 
-    private static void DrawDiamond(Painter2D painter, Vector2 at, float size)
-    {
-        painter.BeginPath();
-        painter.MoveTo(at + Vector2.up * size);
-        painter.LineTo(at + Vector2.right * size);
-        painter.LineTo(at - Vector2.up * size);
-        painter.LineTo(at - Vector2.right * size);
-        painter.ClosePath();
-    }
+    private static void DrawDiamond(Painter2D painter, Vector2 at, float size) =>
+        Sagara.UI.SagaraUiDrawing.DrawDiamond(painter, at, size);
 
     // ------------------------------------------------------------------ helper UI
 
