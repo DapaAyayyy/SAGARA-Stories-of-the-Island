@@ -199,6 +199,15 @@ namespace Sagara.DermagaV2
 
         internal DermagaQuestSave()
         {
+            string folder = GetActiveSaveFolder();
+            path = Path.Combine(folder, FileName);
+            backupPath = path + ".bak";
+        }
+
+        public static string ActiveSaveFilePath => Path.Combine(GetActiveSaveFolder(), FileName);
+
+        private static string GetActiveSaveFolder()
+        {
             string folder = Path.Combine(Application.persistentDataPath, "DermagaV2");
 #if UNITY_EDITOR
             string testSlot = DermagaQuestSaveMenu.TestSlot;
@@ -207,8 +216,41 @@ namespace Sagara.DermagaV2
                 folder = DermagaQuestSaveMenu.GetTestFolder(testSlot);
             }
 #endif
-            path = Path.Combine(folder, FileName);
-            backupPath = path + ".bak";
+            return folder;
+        }
+
+        /// <summary>
+        /// Clears only Dermaga story quest progress when the player starts a genuinely new adventure
+        /// (e.g. clicking Play from Main Menu or beginning a fresh RumahDanKebun opening).
+        /// Never touches application settings (graphics, display, audio in SagaraGameSettings / PlayerPrefs).
+        /// </summary>
+        public static void ResetProgressForNewAdventure()
+        {
+            string folder = GetActiveSaveFolder();
+            string primary = Path.Combine(folder, FileName);
+            string backup = primary + ".bak";
+            string lockFile = primary + ".lock";
+
+            TryDeleteFile(primary);
+            TryDeleteFile(backup);
+            TryDeleteFile(lockFile);
+        }
+
+        private static void TryDeleteFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+            {
+                return;
+            }
+
+            try
+            {
+                File.Delete(filePath);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"DermagaV2 could not clear save file '{filePath}' for new adventure. {error.Message}");
+            }
         }
 
         public static bool TryReadSavedPhase(out DermagaQuestPhase phase)
@@ -406,6 +448,9 @@ namespace Sagara.DermagaV2
         private const string UseTestMenu = "SAGARA/Dermaga V2/Use Isolated Test Save";
         private const string ResetTestMenu = "SAGARA/Dermaga V2/Archive and Reset Isolated Test Save";
         private const string ResetAllMenu = "SAGARA/Dermaga V2/Reset ALL Progress (Fresh Start + Opening Drone)";
+        private const string SetFestivalReadyMenu = "SAGARA/Dermaga V2/Set Progress to Festival Ready (Skip Quest -> GoToFestival)";
+        private const string PlayFestivalNowMenu = "SAGARA/Dermaga V2/Open & Play Festival Scene Now (MainVillage_Festival)";
+        private const string FestivalScenePath = "Assets/SAGARA/Scenes/MainVillage_Festival.unity";
 
         internal static string TestSlot
         {
@@ -508,6 +553,74 @@ namespace Sagara.DermagaV2
             }
 
             Debug.Log($"[DermagaV2] Reset ALL saves complete ({archived} folder archived). Next Play starts 100% fresh with Opening Drone View!");
+        }
+
+        [UnityEditor.MenuItem(SetFestivalReadyMenu, true)]
+        [UnityEditor.MenuItem(PlayFestivalNowMenu, true)]
+        private static bool CanJumpToFestival()
+        {
+            return !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode;
+        }
+
+        [UnityEditor.MenuItem(SetFestivalReadyMenu)]
+        private static void SetProgressToFestivalReady()
+        {
+            if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return;
+            WriteFestivalReadySnapshot();
+            Debug.Log("[DermagaV2] Progress diset ke GoToFestival (semua quest Dermaga selesai). Langsung Play DermagaV2 untuk lewat gerbang ke Festival, atau buka MainVillage_Festival!");
+        }
+
+        [UnityEditor.MenuItem(PlayFestivalNowMenu)]
+        private static void OpenAndPlayFestivalScene()
+        {
+            if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return;
+            WriteFestivalReadySnapshot();
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(FestivalScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            UnityEditor.EditorApplication.isPlaying = true;
+            Debug.Log("[DermagaV2] Progress diset ke GoToFestival & langsung masuk Play Mode di MainVillage_Festival!");
+        }
+
+        private static void WriteFestivalReadySnapshot()
+        {
+            var snap = new DermagaQuestSnapshot
+            {
+                schemaVersion = DermagaQuestSnapshot.CurrentVersion,
+                phase = (int)DermagaQuestPhase.GoToFestival,
+                trashMask = (1 << DermagaIntroProgress.DebrisCount) - 1,
+                branchMask = (1 << DermagaIntroProgress.BranchCount) - 1,
+                repairMask = (1 << DermagaIntroProgress.DockRepairCount) - 1,
+                mangroveMask = (1 << DermagaIntroProgress.MangroveCount) - 1,
+                coralSupplyMask = (1 << DermagaIntroProgress.CoralSupplyCount) - 1,
+                festivalFishCaught = DermagaIntroProgress.FestivalFishCount,
+                resumeAfterMangroves = 0,
+                discoveredFish = Array.Empty<string>(),
+                discoveredCorals = Array.Empty<string>()
+            };
+
+            string json = JsonUtility.ToJson(snap, true);
+            string[] folders = string.IsNullOrEmpty(TestSlot)
+                ? new[] { Path.Combine(Application.persistentDataPath, "DermagaV2") }
+                : new[] { Path.Combine(Application.persistentDataPath, "DermagaV2"), GetTestFolder(TestSlot) };
+
+            foreach (string folder in folders)
+            {
+                try
+                {
+                    Directory.CreateDirectory(folder);
+                    string primary = Path.Combine(folder, "quest-progress.json");
+                    string backup = primary + ".bak";
+                    File.WriteAllText(primary, json, Encoding.UTF8);
+                    File.WriteAllText(backup, json, Encoding.UTF8);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[DermagaV2] Gagal menulis save Festival Ready di {folder}: {e.Message}");
+                }
+            }
         }
     }
 #endif

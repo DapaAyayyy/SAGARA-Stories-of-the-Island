@@ -120,6 +120,26 @@ public sealed class NpcQuest : MonoBehaviour
     }
 
     /// <summary>
+    /// True apabila percakapan saat ini adalah momen quest wajib (menerima quest baru atau melapor quest selesai),
+    /// sehingga setelah kalimat selesai dialog langsung menutup, memperbarui quest, dan mengembalikan kendali pemain
+    /// tanpa otomatis memunculkan menu pilihan topik opsional.
+    /// </summary>
+    public bool IsMandatoryQuestBeat
+    {
+        get
+        {
+            int index = IndexSekarang();
+            if (index < 0)
+            {
+                return false;
+            }
+
+            QuestStatus status = QuestLog.StatusDari(quests[index].id);
+            return status == QuestStatus.BelumDiambil || status == QuestStatus.SiapDilaporkan;
+        }
+    }
+
+    /// <summary>
     /// Dipanggil <see cref="NpcDialogue"/> saat menentukan kalimat sapaan.
     /// Mengembalikan kalimat sesuai quest yang sedang berjalan.
     /// </summary>

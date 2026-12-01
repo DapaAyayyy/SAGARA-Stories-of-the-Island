@@ -797,6 +797,9 @@ namespace Sagara.MainMenu
             {
                 QuestLog.ResetUntukPermainanBaru();
                 CoastalSceneCrossing.ResetTransfer();
+                DermagaQuestSave.ResetProgressForNewAdventure();
+                DermagaOpeningDroneCinematic.ResetForNewAdventure();
+                Sagara.UI.SagaraQuestCinematicDirector.ResetForNewAdventure();
             }
             else
             {
