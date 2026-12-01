@@ -33,6 +33,7 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
     private NpcDialogueLine[] activeLines;
     private bool endAfterLines;
     private float typedCharacters;
+    private int lastTalkEndedFrame = -1;
 
     public NpcDialogue Target { get; private set; }
     public NpcDialogue Speaker { get; private set; }
@@ -150,7 +151,8 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
         bool flowBusy = festivalFlow != null && (festivalFlow.IsSequenceActive || festivalFlow.TryGetCustomAction(transform, out _, out _));
         bool boardBusy = infoBoard != null && (infoBoard.IsReading || infoBoard.Target != null);
         bool trashBusy = trash != null && trash.isActiveAndEnabled && trash.HasInteractionPriority;
-        Target = flowBusy || boardBusy || trashBusy ? null : FindTarget();
+        bool justEnded = lastTalkEndedFrame == Time.frameCount;
+        Target = flowBusy || boardBusy || trashBusy || justEnded ? null : FindTarget();
         if (Target != null && keyboard.eKey.wasPressedThisFrame)
         {
             StartTalk(Target);
@@ -233,11 +235,20 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
         npc.BeginTalk(transform);
         SetMovementLocked(true);
 
-        // Sapaan dulu. Kalau NPC punya pilihan pertanyaan, setelah sapaan masuk ke menu pilihan.
-        PlayLines(npc.CurrentLines, endAfter: !npc.HasTopics);
+        // Sapaan dulu. Kalau ini dialog quest wajib (terima/lapor quest), langsung tutup & perbarui quest
+        // tanpa membuka menu topik opsional secara otomatis.
+        bool endAfter = npc.ShouldEndAfterCurrentLines;
+        PlayLines(npc.CurrentLines, endAfter: endAfter);
         if (activeLines == null || activeLines.Length == 0)
         {
-            OpenChoices();
+            if (endAfter)
+            {
+                EndTalk();
+            }
+            else
+            {
+                OpenChoices();
+            }
         }
     }
 
@@ -326,6 +337,7 @@ public sealed class PlayerNpcInteraction : MonoBehaviour
         LineIndex = 0;
         ChoiceIndex = 0;
         typedCharacters = 0f;
+        lastTalkEndedFrame = Time.frameCount;
         SetMovementLocked(false);
     }
 

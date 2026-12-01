@@ -556,7 +556,7 @@ public sealed class InfoBoardUI : MonoBehaviour
         coralCount = 0;
         try
         {
-            string path = Path.Combine(Application.persistentDataPath, "DermagaV2", "quest-progress.json");
+            string path = Sagara.DermagaV2.DermagaQuestSave.ActiveSaveFilePath;
             if (!File.Exists(path)) return;
             var data = JsonUtility.FromJson<MinimalQuestSave>(File.ReadAllText(path));
             if (data != null)

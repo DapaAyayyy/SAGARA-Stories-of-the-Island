@@ -38,7 +38,8 @@ public sealed class TrashPickup : MonoBehaviour
         if (countsForVillageQuest)
         {
             QuestLog.Laporkan(QuestLog.JenisSampah, 1);
-        } 
+            Sagara.DermagaV2.DermagaUiAudio.PlayClingSparkle(1.08f);
+        }
         gameObject.SetActive(false);
         Destroy(gameObject);
         return true;

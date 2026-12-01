@@ -78,6 +78,7 @@ public sealed class NpcDialogue : MonoBehaviour
 
     public bool HasDialogue => (GreetingLines != null && GreetingLines.Length > 0) || HasTopics || quest != null;
     public bool HasTopics => topics != null && topics.Length > 0;
+    public bool ShouldEndAfterCurrentLines => !HasTopics || (quest != null && quest.IsMandatoryQuestBeat);
     public NpcDialogueLine ChoicePrompt => choicePrompt;
     public int TopicCount => topics == null ? 0 : topics.Length;
     public NpcDialogueTopic GetTopic(int index) => topics[index];

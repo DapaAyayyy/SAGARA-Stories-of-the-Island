@@ -694,6 +694,12 @@ namespace Sagara.Village.Festival
 
             yield return ShowCinematicSpeechLines(mcLines, celebrateLastWithMcVictory: true);
 
+            // Return MC & Bu Ratna cleanly to calm Idle (stops looping Victory/Talk gesture during ending & credits!)
+            if (mcAnimator) mcAnimator.SetBool("isWalking", false);
+            PlayActorAnim(mcAnimator, "Idle", 1.0f);
+            PlayActorAnim(buRatnaAnimator, "Idle", 1.0f);
+            SetAllCrowdClapping(false);
+
             StageCrowdForEndingLinger();
             yield return ShowBars(0f, 0f, 0.55f);
 
@@ -1084,18 +1090,18 @@ namespace Sagara.Village.Festival
                 Camera cam = Camera.main;
                 if (cam)
                 {
-                    var follow = cam.GetComponent<PlayerCameraFollow>();
-                    if (follow)
-                    {
-                        follow.enabled = true;
-                        follow.RestoreGameplayCamera(snapPosition: false, resetZoomToDefault: false);
-                    }
-                    else if (savedGameplayCam)
+                    if (savedGameplayCam)
                     {
                         cam.orthographic = savedCamOrtho;
                         cam.orthographicSize = savedCamOrthoSize;
                         cam.fieldOfView = savedCamFov;
                         cam.transform.rotation = savedCamRot;
+                    }
+                    var follow = cam.GetComponent<PlayerCameraFollow>();
+                    if (follow)
+                    {
+                        follow.enabled = true;
+                        follow.RestoreGameplayCamera(snapPosition: false, resetZoomToDefault: false);
                     }
                     var pres = cam.GetComponent<DermagaCameraPresentation>();
                     if (pres) pres.enabled = true;

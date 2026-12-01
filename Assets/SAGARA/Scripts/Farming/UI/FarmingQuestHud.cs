@@ -100,7 +100,12 @@ public sealed class FarmingQuestHud : MonoBehaviour
             RefreshTracker();
         }
 
-        bool openingSequence = opening && opening.InSequence;
+        bool openingSequence = (opening && opening.InSequence) || Sagara.UI.SagaraQuestCinematicDirector.IsAnyPlaying;
+        if (tracker != null)
+        {
+            if (openingSequence) tracker.style.display = DisplayStyle.None;
+            else RefreshTracker();
+        }
         bool activeQuest = quest?.Status == QuestStatus.Aktif;
         if (activeQuest && player.HasWateringCan && farmTarget != null && !farmReached)
         {

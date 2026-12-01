@@ -468,9 +468,10 @@ public sealed class VillageHud : MonoBehaviour
         var flow = Sagara.Village.Festival.FestivalFlowController.Active;
         bool flowBusy = flow != null && flow.IsSequenceActive;
         bool endingPlaying = FestivalEnding.IsAnyPlaying;
+        bool questCinematic = Sagara.UI.SagaraQuestCinematicDirector.IsAnyPlaying;
         bool talking = npcInteraction && npcInteraction.IsTalking;
         bool reading = boardInteraction && boardInteraction.IsReading;
-        bool busy = talking || reading || endingPlaying || flowBusy;
+        bool busy = talking || reading || endingPlaying || flowBusy || questCinematic;
 
         // Kotak dialog Bu Ratna hanya dinyalakan saat bicara (prompt lamanya diganti prompt HUD ini).
         if (dialogueView && dialogueView.enabled != talking)

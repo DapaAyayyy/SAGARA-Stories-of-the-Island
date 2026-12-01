@@ -43,7 +43,7 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
 
             if (TargetTile == null)
             {
-                return "Dekati dan hadapkan karakter ke petak.";
+                return string.Empty;
             }
 
             if (Inventory == null || Inventory.Crop == null)
@@ -66,11 +66,11 @@ public sealed class PlayerFarmingInteraction : MonoBehaviour
 
             if (crop.IsWatered)
             {
-                return "Sedang tumbuh · " + Mathf.CeilToInt(crop.SecondsRemaining) + " dtk";
+                return "Tumbuh · " + Mathf.CeilToInt(crop.SecondsRemaining) + " dtk";
             }
 
             return UsesWateringCan && !wateringInteraction.HasWateringCan
-                ? "Ambil gembor di dekat sumur." : "[E] Siram " + crop.Definition.DisplayName;
+                ? "Ambil gembor di sumur" : "[E] Siram " + crop.Definition.DisplayName;
         }
     }
 

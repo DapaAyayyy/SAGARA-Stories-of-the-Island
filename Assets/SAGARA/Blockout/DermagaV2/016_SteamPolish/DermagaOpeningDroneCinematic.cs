@@ -63,6 +63,14 @@ namespace Sagara.DermagaV2
             s_introPlayedThisSession = false;
         }
 
+        /// <summary>Resets session-only intro state when starting a genuinely new adventure.</summary>
+        public static void ResetForNewAdventure()
+        {
+            IsPlaying = false;
+            s_introPlayedThisSession = false;
+            s_forceOpeningDroneOnNextLoad = false;
+        }
+
         public bool ShouldPlayOpeningDrone =>
             !Sagara.MainMenu.MainMenuLiveEnvironment.IsMainMenuPreviewActive &&
             (s_forceOpeningDroneOnNextLoad || (playOnFreshStart && !s_introPlayedThisSession && quest && quest.Phase == DermagaQuestPhase.MeetPakDarma));

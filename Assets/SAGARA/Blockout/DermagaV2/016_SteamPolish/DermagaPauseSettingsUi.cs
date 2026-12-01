@@ -186,6 +186,17 @@ namespace Sagara.DermagaV2
             }
             if (!sharedPanel)
             {
+                foreach (var doc in FindObjectsByType<UIDocument>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (doc && doc.panelSettings && doc.panelSettings.themeStyleSheet != null)
+                    {
+                        sharedPanel = doc.panelSettings;
+                        break;
+                    }
+                }
+            }
+            if (!sharedPanel)
+            {
                 sharedPanel = ScriptableObject.CreateInstance<PanelSettings>();
                 sharedPanel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
                 sharedPanel.referenceResolution = new Vector2Int(1280, 720);
@@ -261,6 +272,8 @@ namespace Sagara.DermagaV2
                 DermagaCoralVideoCutscene.IsPlaying ||
                 FestivalEnding.IsAnyPlaying ||
                 festivalSeqActive ||
+                HomeOpening.IsAnyInSequence ||
+                Sagara.UI.SagaraQuestCinematicDirector.IsAnyPlaying ||
                 (expedition != null && expedition.OverlayOpen);
 
             hudBtnRoot.style.display = (blockedByOverlay || layer != PauseLayer.Closed)
@@ -307,6 +320,8 @@ namespace Sagara.DermagaV2
                 DermagaCoralVideoCutscene.IsPlaying ||
                 FestivalEnding.IsAnyPlaying ||
                 festivalSeqActive ||
+                HomeOpening.IsAnyInSequence ||
+                Sagara.UI.SagaraQuestCinematicDirector.IsAnyPlaying ||
                 (expedition != null && expedition.OverlayOpen) ||
                 (dialogue != null && dialogue.IsTalking) ||
                 (fishing != null && fishing.State != FishingState.Idle);

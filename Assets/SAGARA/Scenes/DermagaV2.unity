@@ -82883,6 +82883,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogueUI
   player: {fileID: 1892850623}
+  scriptedOnly: 0
   bodyFont: {fileID: 12800000, guid: 9456a846ebe967346b9540da71fcd66c, type: 3}
   titleFont: {fileID: 12800000, guid: 4323be678d0fb24489699b1f89307ed7, type: 3}
   boxTexture: {fileID: 2800000, guid: 487f2e0bf8c2cb84797a671ff7a52b11, type: 3}
@@ -149070,8 +149071,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b60c0c59d31171b42a99120badada860, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraFollow
-  sharedProfile: {fileID: 0}
-  sceneZoomMultiplier: 1.12
+  sharedProfile: {fileID: 11400000, guid: c0c5658d980072f4f86bae3c68e5a198, type: 2}
+  sceneZoomMultiplier: 1.168
   target: {fileID: 464937867}
   boundaryTerrain: {fileID: 0}
   cameraOffset: {x: -1.7, y: 15.2, z: -15.3}
@@ -149079,8 +149080,8 @@ MonoBehaviour:
   forwardFraming: 0.42
   movementLookAhead: 0.16
   followSmoothTime: 0.15
-  minZoom: 4.704
-  maxZoom: 8.96
+  minZoom: 4.9055996
+  maxZoom: 9.344
   useFocusBounds: 1
   focusMinXZ: {x: -52.5, y: -15}
   focusMaxXZ: {x: 24, y: 38}
@@ -149171,7 +149172,7 @@ Camera:
   far clip plane: 450
   field of view: 42
   orthographic: 1
-  orthographic size: 5.88
+  orthographic size: 6.132
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -149200,8 +149201,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DermagaCameraPresentation
   follow: {fileID: 1879215771}
-  minimumZoom: 4.704
-  maximumZoom: 8.96
+  minimumZoom: 4.9055996
+  maximumZoom: 9.344
   zoomPerWheelStep: 0.35
   worldMin: {x: -61.12, y: -36}
   worldMax: {x: 44, y: 51.65}
