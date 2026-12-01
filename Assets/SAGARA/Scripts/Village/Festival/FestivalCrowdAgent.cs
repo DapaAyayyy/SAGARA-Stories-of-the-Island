@@ -77,7 +77,7 @@ namespace Sagara.Village.Festival
                 transform.SetPositionAndRotation(anchorPos, Quaternion.Euler(0f, anchorYaw, 0f));
                 movingToTarget = false;
                 baseY = anchorPos.y;
-                PlayState(activity == CrowdActivity.TendStall ? "Idle" : "Idle");
+                PlayState("Idle");
             }
             else
             {

@@ -8,7 +8,7 @@ public sealed class SceneTransitionFade : MonoBehaviour
     private static SceneTransitionFade instance;
     private VisualElement overlay;
 
-    public static bool IsTransitioning => instance != null;
+    public static bool IsTransitioning => instance != null || Sagara.SceneTransitions.SagaraSceneTransition.IsTransitioning;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetInstance() => instance = null;

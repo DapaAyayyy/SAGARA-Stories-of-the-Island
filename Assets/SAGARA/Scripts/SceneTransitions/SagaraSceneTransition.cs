@@ -47,23 +47,36 @@ namespace Sagara.SceneTransitions
         private static readonly Color DotIdleColor = new Color(0.38f, 0.29f, 0.21f, 0.88f); // Soft cocoa
 
         /// <summary>Loads a scene by Assets-relative path using SAGARA's universal bottom-right chibi loading screen.</summary>
-        public static bool LoadScene(string scenePath, float minLoadingSeconds = 4.5f, Action onBeforeReveal = null)
+        public static bool LoadScene(string scenePath, float minLoadingSeconds = 4.5f, Action onBeforeReveal = null, string spawnId = null)
         {
             if (IsTransitioning) return false;
 
             int buildIndex = SceneUtility.GetBuildIndexByScenePath(scenePath);
             if (buildIndex < 0)
             {
+                // Also support short scene name lookups (e.g. "MainVillage" or "RumahDanKebun")
+                for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+                {
+                    string candidate = SceneUtility.GetScenePathByBuildIndex(i);
+                    if (string.Equals(System.IO.Path.GetFileNameWithoutExtension(candidate), scenePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        buildIndex = i;
+                        break;
+                    }
+                }
+            }
+            if (buildIndex < 0)
+            {
                 Debug.LogError($"[SagaraSceneTransition] Scene not found in Build Settings: {scenePath}");
                 return false;
             }
 
-            EnsureInstance().StartCoroutine(instance.TransitionRoutine(buildIndex, minLoadingSeconds, onBeforeReveal));
+            EnsureInstance().StartCoroutine(instance.TransitionRoutine(buildIndex, minLoadingSeconds, onBeforeReveal, spawnId));
             return true;
         }
 
         /// <summary>Loads a scene by Build Settings index using SAGARA's universal bottom-right chibi loading screen.</summary>
-        public static bool LoadSceneByBuildIndex(int buildIndex, float minLoadingSeconds = 4.5f, Action onBeforeReveal = null)
+        public static bool LoadSceneByBuildIndex(int buildIndex, float minLoadingSeconds = 4.5f, Action onBeforeReveal = null, string spawnId = null)
         {
             if (IsTransitioning) return false;
             if (buildIndex < 0 || buildIndex >= SceneManager.sceneCountInBuildSettings)
@@ -72,7 +85,7 @@ namespace Sagara.SceneTransitions
                 return false;
             }
 
-            EnsureInstance().StartCoroutine(instance.TransitionRoutine(buildIndex, minLoadingSeconds, onBeforeReveal));
+            EnsureInstance().StartCoroutine(instance.TransitionRoutine(buildIndex, minLoadingSeconds, onBeforeReveal, spawnId));
             return true;
         }
 
@@ -151,11 +164,19 @@ namespace Sagara.SceneTransitions
             }
         }
 
-        private IEnumerator TransitionRoutine(int buildIndex, float minLoadingSeconds, Action onBeforeReveal)
+        private IEnumerator TransitionRoutine(int buildIndex, float minLoadingSeconds, Action onBeforeReveal, string spawnId)
         {
             IsTransitioning = true;
             animTime = 0f;
             animatingRunner = true;
+
+            void PlacePlayerAtSpawn(Scene loaded, LoadSceneMode mode)
+            {
+                if (!string.IsNullOrWhiteSpace(spawnId) && loaded.buildIndex == buildIndex)
+                {
+                    SceneSpawnPoint.TryPlacePlayer(loaded, spawnId);
+                }
+            }
 
             ReloadFramesIfNeeded();
             gameObject.SetActive(true);
@@ -179,28 +200,36 @@ namespace Sagara.SceneTransitions
 
             // 2. Load destination scene asynchronously while tracking SMOOTH visible run time (clamped per frame so asset load hitches don't eat the loading screen!)
             float visibleRunSeconds = 0f;
-            AsyncOperation loadOp = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
-            if (loadOp != null)
+            SceneManager.sceneLoaded += PlacePlayerAtSpawn;
+            try
             {
-                loadOp.allowSceneActivation = false;
-                while (loadOp.progress < 0.9f)
+                AsyncOperation loadOp = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
+                if (loadOp != null)
                 {
-                    visibleRunSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                    yield return null;
-                }
+                    loadOp.allowSceneActivation = false;
+                    while (loadOp.progress < 0.9f)
+                    {
+                        visibleRunSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                        yield return null;
+                    }
 
-                // Guarantee full smooth visible chibi animation cycles before activating the destination scene
-                while (visibleRunSeconds < minLoadingSeconds)
-                {
-                    visibleRunSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                    yield return null;
-                }
+                    // Guarantee full smooth visible chibi animation cycles before activating the destination scene
+                    while (visibleRunSeconds < minLoadingSeconds)
+                    {
+                        visibleRunSeconds += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                        yield return null;
+                    }
 
-                loadOp.allowSceneActivation = true;
-                while (!loadOp.isDone)
-                {
-                    yield return null;
+                    loadOp.allowSceneActivation = true;
+                    while (!loadOp.isDone)
+                    {
+                        yield return null;
+                    }
                 }
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= PlacePlayerAtSpawn;
             }
 
             // Let the destination scene's Start() & first camera update settle cleanly under the black cover

@@ -1,5 +1,3 @@
-using System;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -30,7 +28,6 @@ public sealed class DermagaCameraPresentation : MonoBehaviour
 
     // Cached runtime bindings.
     private Camera view;
-    private FieldInfo zoomField;
 
     public bool BindingValid { get; private set; }
 
@@ -43,19 +40,13 @@ public sealed class DermagaCameraPresentation : MonoBehaviour
         if (follow == null)
         {
             follow = GetComponent<PlayerCameraFollow>();
-        } // The shared component has no public zoom input API. Cache its existing
+        }
 
-        // target field; only wheel events adjust that target. It still performs
-        // all following and zoom smoothing in its own LateUpdate.
-        zoomField = typeof(PlayerCameraFollow).GetField(
-            "zoom",
-            BindingFlags.Instance | BindingFlags.NonPublic
-        );
-        BindingValid = follow != null && zoomField != null && zoomField.FieldType == typeof(float);
+        BindingValid = follow != null;
 
         if (!BindingValid)
         {
-            Debug.LogError("Dermaga camera: shared follow zoom binding is unavailable.", this);
+            Debug.LogError("Dermaga camera: shared PlayerCameraFollow component is unavailable.", this);
         }
     }
 
@@ -71,19 +62,13 @@ public sealed class DermagaCameraPresentation : MonoBehaviour
         if (Mathf.Abs(wheel) < 0.0001f)
         {
             return;
-        } // Compensate only for the extra sensitivity. The shared follow script
+        }
 
-        // subsequently contributes its existing 0.007f factor once.
-        float current = (float)zoomField.GetValue(follow);
+        // Compensate only for the extra sensitivity; PlayerCameraFollow applies 0.007f once in LateUpdate.
         float minZ = follow.SharedProfile != null ? follow.EffectiveMinZoom : minimumZoom;
         float maxZ = follow.SharedProfile != null ? follow.EffectiveMaxZoom : maximumZoom;
         float wheelStep = follow.SharedProfile != null ? follow.SharedProfile.zoomPerWheelStep : zoomPerWheelStep;
-        float target = Mathf.Clamp(
-            current - wheel * (wheelStep - 0.007f),
-            minZ,
-            maxZ
-        );
-        zoomField.SetValue(follow, target);
+        follow.AdjustZoom(-wheel * (wheelStep - 0.007f), minZ, maxZ);
     }
 
     private void LateUpdate()

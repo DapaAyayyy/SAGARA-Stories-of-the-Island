@@ -628,21 +628,8 @@ namespace Sagara.Village.Festival
             p.Stroke();
         }
 
-        private static void RoundedRect(Painter2D p, Rect rect, float radius)
-        {
-            float rad = Mathf.Min(radius, Mathf.Min(rect.width, rect.height) * 0.5f);
-            p.BeginPath();
-            p.MoveTo(new Vector2(rect.xMin + rad, rect.yMin));
-            p.LineTo(new Vector2(rect.xMax - rad, rect.yMin));
-            p.Arc(new Vector2(rect.xMax - rad, rect.yMin + rad), rad, 270f, 360f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMax, rect.yMax - rad));
-            p.Arc(new Vector2(rect.xMax - rad, rect.yMax - rad), rad, 0f, 90f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMin + rad, rect.yMax));
-            p.Arc(new Vector2(rect.xMin + rad, rect.yMax - rad), rad, 90f, 180f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMin, rect.yMin + rad));
-            p.Arc(new Vector2(rect.xMin + rad, rect.yMin + rad), rad, 180f, 270f, ArcDirection.Clockwise);
-            p.ClosePath();
-        }
+        private static void RoundedRect(Painter2D p, Rect rect, float radius) =>
+            Sagara.UI.SagaraUiDrawing.DrawRoundedRect(p, rect, radius);
 
         private static void SetRadius(VisualElement e, float r)
         {

@@ -1,3 +1,4 @@
+using Sagara.SceneTransitions;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,6 +12,7 @@ public sealed class SceneTransitionTrigger : MonoBehaviour
     private string destinationSpawnId;
     [SerializeField] private PanelSettings transitionPanel;
     [SerializeField, Min(0f)] private float fadeDuration = 0.3f;
+    [SerializeField, Min(0.5f)] private float chibiLoadingSeconds = 2.2f;
 
     private void Reset() => ConfigurePhysics();
 
@@ -26,7 +28,7 @@ public sealed class SceneTransitionTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!isActiveAndEnabled || SceneTransitionFade.IsTransitioning)
+        if (!isActiveAndEnabled || SceneTransitionFade.IsTransitioning || SagaraSceneTransition.IsTransitioning)
         {
             return;
         }
@@ -41,6 +43,12 @@ public sealed class SceneTransitionTrigger : MonoBehaviour
             || !Application.CanStreamedLevelBeLoaded(destinationScene))
         {
             Debug.LogWarning($"Scene transition '{name}': enable destination '{destinationScene}' in the Build Profiles scene list.", this);
+            return;
+        }
+
+        // Route Kebun <-> Desa crossings through SAGARA's unified animated chibi loading screen!
+        if (SagaraSceneTransition.LoadScene(destinationScene, chibiLoadingSeconds, onBeforeReveal: null, spawnId: destinationSpawnId))
+        {
             return;
         }
 

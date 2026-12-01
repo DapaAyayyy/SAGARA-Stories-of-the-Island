@@ -7,6 +7,8 @@ using UnityEngine.EventSystems;
 namespace Sagara.Dermaga.Fishing
 {
     /// <summary>
+    /// Legacy Gen-2 uGUI fishing presenter retained for prefab/scene serialization compatibility.
+    /// Active runtime fishing UI is rendered by Gen-4 <c>Sagara.DermagaV2.DermagaFishingHud</c>.
     /// Presentation only. Observes the fishing session; owns no scoring, timing, reward
     /// or world behavior.
     /// </summary>

@@ -1,0 +1,957 @@
+using System;
+using Sagara.Dermaga.Fishing;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TextCore.Text;
+using UnityEngine.UIElements;
+
+namespace Sagara.DermagaV2
+{
+    public sealed partial class DermagaFishingHud
+    {
+        // =====================================================================
+        // PAINTER2D VISUALS (COZY 3D STEAM POLISH)
+        // =====================================================================
+
+        private void DrawStatusRibbonBg(MeshGenerationContext ctx)
+        {
+            DrawFeatheredRibbon(ctx, new Color32(14, 38, 46, 224), new Color(0.98f, 0.84f, 0.46f, 0.72f));
+        }
+
+        private void DrawFailBannerBg(MeshGenerationContext ctx)
+        {
+            DrawFeatheredRibbon(ctx, new Color32(22, 38, 46, 228), new Color(0.88f, 0.64f, 0.50f, 0.72f));
+        }
+
+        private void DrawBiteBannerBg(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 40f || r.height < 20f) return;
+
+            Color accent = session && session.Selected != null
+                ? RarityBright(session.Selected.rarity)
+                : new Color(1f, 0.84f, 0.42f);
+
+            DrawFeatheredRibbon(ctx, new Color32(12, 36, 46, 236), new Color(accent.r, accent.g, accent.b, 0.90f));
+
+            var p = ctx.painter2D;
+            float cx = r.width * 0.5f;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f);
+
+            p.fillColor = new Color(accent.r, accent.g, accent.b, 0.28f + 0.20f * pulse);
+            DrawDiamond(p, new Vector2(cx, 1f), 12f + pulse * 2.5f);
+            p.Fill();
+
+            p.fillColor = accent;
+            p.strokeColor = new Color(0.22f, 0.14f, 0.05f, 0.92f);
+            p.lineWidth = 1.4f;
+            DrawDiamond(p, new Vector2(cx, 1f), 7.8f);
+            p.Fill();
+            p.Stroke();
+
+            p.fillColor = new Color(1f, 0.99f, 0.92f, 1f);
+            DrawDiamond(p, new Vector2(cx, 1f), 3.4f);
+            p.Fill();
+        }
+
+        private static void DrawFeatheredRibbon(MeshGenerationContext ctx, Color32 solid, Color borderCol)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 44f || r.height < 16f) return;
+            float fade = Mathf.Min(68f, r.width * 0.18f);
+            var mesh = ctx.Allocate(8, 18);
+            var clear = new Color32(solid.r, solid.g, solid.b, 0);
+            float[] xs = { 0f, fade, r.width - fade, r.width };
+            Color32[] cols = { clear, solid, solid, clear };
+            for (int i = 0; i < 4; i++)
+            {
+                mesh.SetNextVertex(new Vertex { position = new Vector3(xs[i], 0f, Vertex.nearZ), tint = cols[i] });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(xs[i], r.height, Vertex.nearZ), tint = cols[i] });
+            }
+            for (int seg = 0; seg < 3; seg++)
+            {
+                ushort a = (ushort)(seg * 2);
+                ushort b = (ushort)(a + 1);
+                ushort c = (ushort)(a + 2);
+                ushort d = (ushort)(a + 3);
+                mesh.SetNextIndex(a); mesh.SetNextIndex(c); mesh.SetNextIndex(d);
+                mesh.SetNextIndex(a); mesh.SetNextIndex(d); mesh.SetNextIndex(b);
+            }
+
+            var p = ctx.painter2D;
+            p.strokeColor = borderCol;
+            p.lineWidth = 1.5f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(fade * 0.65f, 1f));
+            p.LineTo(new Vector2(r.width - fade * 0.65f, 1f));
+            p.MoveTo(new Vector2(fade * 0.65f, r.height - 1f));
+            p.LineTo(new Vector2(r.width - fade * 0.65f, r.height - 1f));
+            p.Stroke();
+        }
+
+        private void DrawBobberIcon(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            Vector2 c = r.center;
+            float t = Time.unscaledTime;
+            var p = ctx.painter2D;
+
+            float ripple = Mathf.Repeat(t * 0.65f, 1f);
+            p.strokeColor = new Color(0.62f, 0.94f, 0.92f, (1f - ripple) * 0.65f);
+            p.lineWidth = 1.5f;
+            p.BeginPath();
+            p.Arc(new Vector2(c.x, c.y + 4f), 6f + ripple * 10f, 0f, 360f);
+            p.Stroke();
+
+            float bob = Mathf.Sin(t * 3.8f) * 2.4f;
+            Vector2 bc = new Vector2(c.x, c.y - 1f + bob);
+            p.fillColor = new Color(0.95f, 0.44f, 0.34f, 1f);
+            p.BeginPath();
+            p.Arc(bc, 6.5f, 180f, 360f);
+            p.ClosePath();
+            p.Fill();
+
+            p.fillColor = new Color(1f, 0.97f, 0.90f, 1f);
+            p.BeginPath();
+            p.Arc(bc, 6.5f, 0f, 180f);
+            p.ClosePath();
+            p.Fill();
+
+            p.strokeColor = new Color(1f, 0.88f, 0.52f, 0.95f);
+            p.lineWidth = 1.8f;
+            p.lineCap = LineCap.Round;
+            p.BeginPath();
+            p.MoveTo(new Vector2(bc.x, bc.y - 6.5f));
+            p.LineTo(new Vector2(bc.x, bc.y - 11.5f));
+            p.Stroke();
+
+            p.strokeColor = new Color(0.70f, 0.96f, 0.94f, 0.85f);
+            p.lineWidth = 1.6f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(c.x - 11f, c.y + 8f));
+            p.QuadraticCurveTo(new Vector2(c.x - 4f, c.y + 5f), new Vector2(c.x, c.y + 8f));
+            p.QuadraticCurveTo(new Vector2(c.x + 4f, c.y + 11f), new Vector2(c.x + 11f, c.y + 8f));
+            p.Stroke();
+        }
+
+        private void DrawWorldBiteBeacon(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            Vector2 c = r.center;
+            Color accent = session && session.Selected != null
+                ? RarityBright(session.Selected.rarity)
+                : new Color(1f, 0.82f, 0.28f);
+
+            var p = ctx.painter2D;
+            p.lineJoin = LineJoin.Round;
+
+            for (int i = 0; i < 2; i++)
+            {
+                float rp = Mathf.Repeat(stateAge * 1.9f + i * 0.5f, 1f);
+                p.strokeColor = new Color(accent.r, accent.g, accent.b, (1f - rp) * 0.85f);
+                p.lineWidth = Mathf.Lerp(3f, 0.8f, rp);
+                p.BeginPath();
+                p.Arc(c, 16f + rp * 22f, 0f, 360f);
+                p.Stroke();
+            }
+
+            p.fillColor = new Color(0.06f, 0.14f, 0.16f, 0.55f);
+            DrawDiamond(p, c + new Vector2(0f, 2.5f), 20f);
+            p.Fill();
+
+            p.fillColor = accent;
+            p.strokeColor = new Color(0.24f, 0.15f, 0.05f, 0.95f);
+            p.lineWidth = 2.0f;
+            DrawDiamond(p, c, 19f);
+            p.Fill();
+            p.Stroke();
+
+            p.strokeColor = new Color(1f, 0.99f, 0.94f, 1f);
+            p.lineWidth = 3.8f;
+            p.lineCap = LineCap.Round;
+            p.BeginPath();
+            p.MoveTo(new Vector2(c.x, c.y - 8.5f));
+            p.LineTo(new Vector2(c.x, c.y + 1.5f));
+            p.Stroke();
+
+            p.fillColor = new Color(1f, 0.99f, 0.94f, 1f);
+            p.BeginPath();
+            p.Arc(new Vector2(c.x, c.y + 7.5f), 2.3f, 0f, 360f);
+            p.Fill();
+        }
+
+        private void DrawMiniScrim(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 60f || r.height < 40f) return;
+
+            // Soft feathered elliptical deep-coastal mist behind the floating keys (ZERO hard box edges!)
+            const int segs = 40;
+            var mesh = ctx.Allocate(1 + segs * 2, segs * 9);
+            Vector2 c = r.center;
+            float rx = r.width * 0.50f;
+            float ry = r.height * 0.52f;
+            var c0 = new Color32(8, 28, 38, 148);
+            var c1 = new Color32(10, 32, 42, 92);
+            var c2 = new Color32(10, 32, 42, 0);
+            mesh.SetNextVertex(new Vertex { position = new Vector3(c.x, c.y, Vertex.nearZ), tint = c0 });
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                mesh.SetNextVertex(new Vertex { position = new Vector3(c.x + Mathf.Cos(a) * rx * 0.62f, c.y + Mathf.Sin(a) * ry * 0.62f, Vertex.nearZ), tint = c1 });
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                mesh.SetNextVertex(new Vertex { position = new Vector3(c.x + Mathf.Cos(a) * rx, c.y + Mathf.Sin(a) * ry, Vertex.nearZ), tint = c2 });
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int next = (i + 1) % segs;
+                ushort mA = (ushort)(1 + i);
+                ushort mB = (ushort)(1 + next);
+                ushort oA = (ushort)(1 + segs + i);
+                ushort oB = (ushort)(1 + segs + next);
+                mesh.SetNextIndex(0); mesh.SetNextIndex(mA); mesh.SetNextIndex(mB);
+                mesh.SetNextIndex(mA); mesh.SetNextIndex(oA); mesh.SetNextIndex(oB);
+                mesh.SetNextIndex(mA); mesh.SetNextIndex(oB); mesh.SetNextIndex(mB);
+            }
+        }
+
+        private void DrawKeysLineBg(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 40f || r.height < 20f) return;
+
+            var p = ctx.painter2D;
+            float cy = r.height * 0.50f;
+            float t = Time.unscaledTime;
+
+            // Delicate sunlit golden fishing-line filigree threading behind the 4 floating 3D keycaps
+            p.strokeColor = new Color(1f, 0.90f, 0.58f, 0.38f);
+            p.lineWidth = 1.8f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(8f, cy));
+            p.LineTo(new Vector2(r.width - 8f, cy));
+            p.Stroke();
+
+            // Subtle sweeping glint traveling along the line
+            float gx = Mathf.Lerp(16f, r.width - 16f, Mathf.Repeat(t * 0.42f, 1f));
+            p.strokeColor = new Color(1f, 0.98f, 0.86f, 0.78f);
+            p.lineWidth = 2.6f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(Mathf.Max(8f, gx - 24f), cy));
+            p.LineTo(new Vector2(Mathf.Min(r.width - 8f, gx + 24f), cy));
+            p.Stroke();
+
+            // Delicate golden nautical diamond finials at left & right ends
+            p.fillColor = new Color(1f, 0.88f, 0.52f, 0.85f);
+            DrawDiamond(p, new Vector2(6f, cy), 4.2f);
+            p.Fill();
+            DrawDiamond(p, new Vector2(r.width - 6f, cy), 4.2f);
+            p.Fill();
+        }
+
+        private static void DrawGoldenDiamondIcon(MeshGenerationContext ctx, float size)
+        {
+            var p = ctx.painter2D;
+            Vector2 c = ctx.visualElement.contentRect.center;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.4f);
+            p.lineJoin = LineJoin.Round;
+
+            p.fillColor = new Color(1f, 0.84f, 0.38f, 0.22f + 0.16f * pulse);
+            DrawDiamond(p, c, size + 2.2f);
+            p.Fill();
+
+            p.fillColor = new Color(0.96f, 0.76f, 0.26f, 1f);
+            p.strokeColor = new Color(0.36f, 0.22f, 0.06f, 0.90f);
+            p.lineWidth = 1.2f;
+            DrawDiamond(p, c, size);
+            p.Fill();
+            p.Stroke();
+
+            p.fillColor = new Color(1f, 0.98f, 0.88f, 1f);
+            DrawDiamond(p, c, size * 0.44f);
+            p.Fill();
+        }
+
+        private void DrawKeySlotFx(MeshGenerationContext ctx, int idx)
+        {
+            var slot = activeSlots[idx];
+            Rect r = ctx.visualElement.contentRect;
+            Vector2 c = r.center;
+            var p = ctx.painter2D;
+
+            // Signature active spotlight: soft volumetric coastal-teal/gold aura + floating golden crest tucked right above active keycap
+            if (slot.active && slot.outcome == 0 && slot.highlight > 0.02f)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7.0f);
+                DrawRadialGlowMesh(ctx, c, 64f + pulse * 6f,
+                    new Color(0.28f, 0.96f, 0.88f, slot.highlight * (0.56f + pulse * 0.18f)),
+                    new Color(0.20f, 0.84f, 0.78f, slot.highlight * 0.22f));
+
+                float bobY = 6.5f + Mathf.Sin(Time.unscaledTime * 8.5f) * 2.0f;
+                p.fillColor = new Color(1f, 0.88f, 0.40f, slot.highlight);
+                p.strokeColor = new Color(0.24f, 0.15f, 0.04f, slot.highlight * 0.95f);
+                p.lineWidth = 1.4f;
+                p.lineJoin = LineJoin.Round;
+                p.BeginPath();
+                p.MoveTo(new Vector2(c.x - 6.8f, bobY));
+                p.LineTo(new Vector2(c.x + 6.8f, bobY));
+                p.LineTo(new Vector2(c.x, bobY + 6.8f));
+                p.ClosePath();
+                p.Fill();
+                p.Stroke();
+            }
+
+            // Expanding water-ripple feedback ring on hit / miss
+            if (slot.pressAge < 0.34f && slot.outcome != 0)
+            {
+                float t = Smooth(slot.pressAge / 0.34f);
+                float alpha = (1f - t) * 0.92f;
+                float half = Mathf.Lerp(42f, 58f, t);
+                p.strokeColor = slot.outcome > 0
+                    ? new Color(0.42f, 0.96f, 0.78f, alpha)
+                    : new Color(1.00f, 0.52f, 0.42f, alpha);
+                p.lineWidth = Mathf.Lerp(3.2f, 0.8f, t);
+                DrawRoundedRect(p, new Rect(c.x - half, c.y - half, half * 2f, half * 2f), Mathf.Lerp(18f, 24f, t));
+                p.Stroke();
+            }
+        }
+
+        private void DrawActiveArrow(MeshGenerationContext ctx, int idx)
+        {
+            var slot = activeSlots[idx];
+            bool isTealSurface = slot.active && slot.outcome == 0;
+            Color col = slot.outcome > 0 ? new Color(1f, 0.99f, 0.94f, 1f)
+                : slot.outcome < 0 ? new Color(1f, 0.96f, 0.94f, 0.96f)
+                : isTealSurface ? new Color(1f, 0.99f, 0.92f, 1f)
+                : new Color(0.27f, 0.20f, 0.13f, 0.96f);
+
+            float nudge = isTealSurface ? Mathf.Sin(Time.unscaledTime * 8.5f) * 2.4f : 0f;
+            DrawBoldBlockArrow(ctx, slot.direction, col, nudge, isLightOnDark: isTealSurface || slot.outcome != 0);
+        }
+
+        private void DrawGhostArrow(MeshGenerationContext ctx, int idx)
+        {
+            var slot = ghostSlots[idx];
+            Color col = slot.outcome != 0 ? new Color(1f, 0.98f, 0.94f, 0.85f) : new Color(0.32f, 0.24f, 0.16f, 0.7f);
+            DrawBoldBlockArrow(ctx, slot.direction, col, 0f, isLightOnDark: slot.outcome != 0);
+        }
+
+        private static void DrawBoldBlockArrow(MeshGenerationContext ctx, FishingDirection dir, Color color, float nudge, bool isLightOnDark)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            Vector2 c = r.center;
+            Vector2 fwd = dir == FishingDirection.Up ? new Vector2(0f, -1f)
+                : dir == FishingDirection.Down ? new Vector2(0f, 1f)
+                : dir == FishingDirection.Left ? new Vector2(-1f, 0f)
+                : new Vector2(1f, 0f);
+            Vector2 right = new Vector2(-fwd.y, fwd.x);
+            c += fwd * nudge;
+
+            var p = ctx.painter2D;
+            p.lineJoin = LineJoin.Round;
+            p.lineCap = LineCap.Round;
+
+            // Sculpted, hefty filled block arrow polygon (solid, dense, high-craft signature readability!)
+            void TraceArrow(Vector2 center, float scale)
+            {
+                float tipLen = 17.5f * scale;
+                float headBase = 2.0f * scale;
+                float headHalfW = 16.0f * scale;
+                float shaftHalfW = 6.8f * scale;
+                float tailLen = -15.5f * scale;
+
+                p.BeginPath();
+                p.MoveTo(center + fwd * tipLen);
+                p.LineTo(center + fwd * headBase + right * headHalfW);
+                p.LineTo(center + fwd * headBase + right * shaftHalfW);
+                p.LineTo(center + fwd * tailLen + right * shaftHalfW);
+                p.LineTo(center + fwd * tailLen - right * shaftHalfW);
+                p.LineTo(center + fwd * headBase - right * shaftHalfW);
+                p.LineTo(center + fwd * headBase - right * headHalfW);
+                p.ClosePath();
+            }
+
+            // 1. Soft 3D recessed/elevated drop shadow underneath the solid arrow
+            Vector2 shOff = new Vector2(0f, isLightOnDark ? 2.6f : 1.8f);
+            p.fillColor = isLightOnDark
+                ? new Color(0.03f, 0.16f, 0.18f, 0.42f)
+                : new Color(0.45f, 0.36f, 0.22f, 0.22f);
+            TraceArrow(c + shOff, 1.0f);
+            p.Fill();
+
+            // 2. Solid bold filled arrow body with rounded stroke shoulder for plush cozy feel
+            p.fillColor = color;
+            p.strokeColor = color;
+            p.lineWidth = 3.2f;
+            TraceArrow(c, 1.0f);
+            p.Fill();
+            p.Stroke();
+
+            // 3. Subtle sculpted inner highlight along arrow core for 3D ceramic depth
+            p.fillColor = isLightOnDark
+                ? new Color(1f, 1f, 1f, 0.26f)
+                : new Color(1f, 0.96f, 0.88f, 0.16f);
+            TraceArrow(c + new Vector2(0f, -1.2f), 0.56f);
+            p.Fill();
+        }
+
+        private void DrawCountdownTimerBar(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 10f || r.height < 4f) return;
+
+            float maxSec = session && session.configuration ? Mathf.Max(0.1f, session.configuration.arrowSeconds) : 1.8f;
+            float frac = Mathf.Clamp01(lastRemaining / maxSec);
+            float fillW = r.width * frac;
+            if (fillW < 2f) return;
+
+            float barTop = 5f;
+            float barH = Mathf.Max(5f, r.height - 10f);
+            float cy = barTop + barH * 0.5f;
+
+            var p = ctx.painter2D;
+            // High-contrast coastal aqua -> sunlit amber-gold -> vivid coral urgency curve (reads crisply over warm dock & blue ocean!)
+            Color barCol = frac > 0.45f
+                ? Color.Lerp(new Color(1.00f, 0.80f, 0.28f), new Color(0.17f, 0.88f, 0.82f), Mathf.Clamp01((frac - 0.45f) / 0.32f))
+                : Color.Lerp(new Color(1.00f, 0.36f, 0.28f), new Color(1.00f, 0.80f, 0.28f), Mathf.Clamp01((frac - 0.18f) / 0.27f));
+
+            // Luminous bar fill
+            p.fillColor = barCol;
+            DrawRoundedRect(p, new Rect(0f, barTop, fillW, barH), barH * 0.5f);
+            p.Fill();
+
+            // Crisp specular top sheen
+            p.fillColor = new Color(1f, 1f, 0.96f, 0.48f);
+            DrawRoundedRect(p, new Rect(2f, barTop + 1f, Mathf.Max(0f, fillW - 4f), barH * 0.36f), 2f);
+            p.Fill();
+
+            // Glowing traveling diamond spark right at the moving timer tip
+            if (fillW > 6f)
+            {
+                p.fillColor = new Color(barCol.r, barCol.g, barCol.b, 0.48f);
+                DrawDiamond(p, new Vector2(fillW, cy), 7.6f);
+                p.Fill();
+
+                p.fillColor = new Color(1f, 0.99f, 0.92f, 1f);
+                p.strokeColor = new Color(0.18f, 0.12f, 0.04f, 0.48f);
+                p.lineWidth = 1.0f;
+                DrawDiamond(p, new Vector2(fillW, cy), 4.6f);
+                p.Fill();
+                p.Stroke();
+            }
+        }
+
+        private void DrawWaterTankGauge(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 40f || r.height < 120f) return;
+
+            // Majestic Bottom-Right Nautical Glass Gauge (matches DermagaMinimap warm ivory-gold bezel!)
+            // Layout inside 96x304:
+            //   - Left (inward toward player gaze): Expressive animated pearl-ivory fish pointer facing RIGHT into the water level
+            //   - Center-right (x=34..72): Tall 38px-wide translucent coastal glass chamber with ornate compass finials
+            //   - Right (outer edge): Golden target threshold diamond crest (zero collision with fish!)
+            float t = Time.unscaledTime;
+            var p = ctx.painter2D;
+            p.lineJoin = LineJoin.Round;
+            p.lineCap = LineCap.Round;
+
+            float tubeW = 40f;
+            float tubeX = 44f;
+            float tubeTop = 20f;
+            float tubeBot = r.height - 20f;
+            float tubeH = tubeBot - tubeTop;
+            float rad = tubeW * 0.5f;
+            float tubeCx = tubeX + rad;
+            Rect tubeRect = new Rect(tubeX, tubeTop, tubeW, tubeH);
+
+            // 1. Soft atmospheric radial aura behind gauge when target threshold is reached!
+            if (thresholdReached)
+            {
+                float glowPulse = 0.5f + 0.5f * Mathf.Sin(t * 4.2f);
+                DrawRadialGlowMesh(ctx, new Vector2(tubeCx, r.height * 0.5f), 58f + glowPulse * 8f,
+                    new Color(0.24f, 0.94f, 0.78f, 0.24f + glowPulse * 0.12f),
+                    new Color(0.16f, 0.78f, 0.72f, 0.08f));
+            }
+
+            // 2. Soft grounding shadow behind floating glass tube
+            p.fillColor = new Color(0.02f, 0.10f, 0.15f, 0.52f);
+            DrawRoundedRect(p, new Rect(tubeX + 2.5f, tubeTop + 4f, tubeW, tubeH), rad);
+            p.Fill();
+
+            // 3. Translucent deep-ocean glass chamber backing
+            p.fillColor = new Color(0.05f, 0.18f, 0.25f, 0.80f);
+            DrawRoundedRect(p, tubeRect, rad);
+            p.Fill();
+
+            // Inner subtle depth bevel ring
+            p.strokeColor = new Color(0.02f, 0.10f, 0.15f, 0.55f);
+            p.lineWidth = 2.0f;
+            DrawRoundedRect(p, new Rect(tubeX + 2f, tubeTop + 2f, tubeW - 4f, tubeH - 4f), rad - 2f);
+            p.Stroke();
+
+            // Nautical measurement scale ticks on the right interior wall
+            p.strokeColor = new Color(0.84f, 0.97f, 0.97f, 0.30f);
+            p.lineWidth = 1.3f;
+            p.BeginPath();
+            for (int k = 1; k <= 9; k++)
+            {
+                float ty = tubeBot - 4f - (tubeH - 8f) * (k * 0.10f);
+                float tickLen = (k == 5) ? 11f : (k % 2 == 0 ? 8f : 5f);
+                p.MoveTo(new Vector2(tubeX + tubeW - 4f, ty));
+                p.LineTo(new Vector2(tubeX + tubeW - 4f - tickLen, ty));
+            }
+            p.Stroke();
+
+            // 4. Living Dual-Layer Animated Ocean Water Fill
+            float fillFrac = Mathf.Clamp01(gaugeFraction);
+            float usableH = tubeH - 6f;
+            float fillH = fillFrac * usableH;
+            float surfaceY = (tubeBot - 3f) - fillH;
+
+            if (fillH > 3f)
+            {
+                Color waterDeep = thresholdReached
+                    ? new Color(0.14f, 0.78f, 0.62f, 0.95f)
+                    : new Color(0.13f, 0.66f, 0.74f, 0.94f);
+                Color waterBright = thresholdReached
+                    ? new Color(0.28f, 0.92f, 0.76f, 0.96f)
+                    : new Color(0.24f, 0.82f, 0.86f, 0.95f);
+
+                if (maxPulseAge < 0.65f)
+                {
+                    float mp = Mathf.Sin((maxPulseAge / 0.65f) * Mathf.PI) * 0.45f;
+                    waterDeep = Color.Lerp(waterDeep, new Color(0.86f, 1.00f, 0.72f, 1f), mp);
+                    waterBright = Color.Lerp(waterBright, new Color(1f, 0.98f, 0.78f, 1f), mp);
+                }
+
+                float innerX = tubeX + 3f;
+                float innerW = tubeW - 6f;
+                float innerRad = innerW * 0.5f;
+                float fillTopY = Mathf.Clamp(surfaceY, tubeTop + 3f, tubeBot - 6f);
+                float clampedH = (tubeBot - 3f) - fillTopY;
+                float cornerR = Mathf.Min(innerRad, clampedH * 0.5f);
+
+                // Base rich turquoise body
+                p.fillColor = waterDeep;
+                DrawRoundedRect(p, new Rect(innerX, fillTopY, innerW, clampedH), cornerR);
+                p.Fill();
+
+                // Sunlit inner vertical core sheen inside the water column
+                p.fillColor = new Color(waterBright.r, waterBright.g, waterBright.b, 0.58f);
+                DrawRoundedRect(p, new Rect(innerX + 4f, fillTopY + 2f, innerW - 10f, Mathf.Max(2f, clampedH - 4f)), Mathf.Max(2f, cornerR - 3f));
+                p.Fill();
+
+                // Dual overlapping animated meniscus waves at the water surface
+                if (fillH > 12f && fillH < usableH - 6f)
+                {
+                    const int ws = 12;
+                    // Back wave (soft translucent seafoam)
+                    p.strokeColor = new Color(0.62f, 0.98f, 0.96f, 0.55f);
+                    p.lineWidth = 2.4f;
+                    p.BeginPath();
+                    for (int i = 0; i <= ws; i++)
+                    {
+                        float u = i / (float)ws;
+                        float x = innerX + 2.5f + u * (innerW - 5f);
+                        float y = fillTopY + 3.0f + Mathf.Sin(u * Mathf.PI * 2.2f - t * 4.2f + 1.4f) * 2.0f;
+                        if (i == 0) p.MoveTo(new Vector2(x, y));
+                        else p.LineTo(new Vector2(x, y));
+                    }
+                    p.Stroke();
+
+                    // Front sunlit white-aqua foam crest
+                    p.strokeColor = new Color(0.92f, 1f, 0.99f, 0.96f);
+                    p.lineWidth = 2.6f;
+                    p.BeginPath();
+                    for (int i = 0; i <= ws; i++)
+                    {
+                        float u = i / (float)ws;
+                        float x = innerX + 2.0f + u * (innerW - 4f);
+                        float y = fillTopY + 1.8f + Mathf.Sin(u * Mathf.PI * 2.0f + t * 5.6f) * 2.2f;
+                        if (i == 0) p.MoveTo(new Vector2(x, y));
+                        else p.LineTo(new Vector2(x, y));
+                    }
+                    p.Stroke();
+                }
+
+                // Animated rising translucent ocean bubbles inside the tall chamber
+                for (int b = 0; b < 7; b++)
+                {
+                    float prog = Mathf.Repeat(t * (0.26f + (b % 3) * 0.08f) + b * 0.17f, 1f);
+                    float by = Mathf.Lerp(tubeBot - 12f, fillTopY + 8f, prog);
+                    if (by > fillTopY + 5f && by < tubeBot - 10f)
+                    {
+                        float bx = innerX + innerW * (0.24f + ((b * 37) % 52) / 100f) + Mathf.Sin(t * 3.0f + b * 1.9f) * 2.8f;
+                        float br = 1.6f + (b % 3) * 0.85f;
+                        float ba = Mathf.Sin(prog * Mathf.PI) * 0.68f;
+                        p.fillColor = new Color(0.92f, 1f, 1f, ba * 0.45f);
+                        p.strokeColor = new Color(0.96f, 1f, 1f, ba);
+                        p.lineWidth = 1.0f;
+                        p.BeginPath();
+                        p.Arc(new Vector2(bx, by), br, 0f, 360f);
+                        p.Fill();
+                        p.Stroke();
+                    }
+                }
+            }
+
+            // 5. Curved 3D Glass Specular Reflection + Warm Ivory-Gold Nautical Bezel (matches DermagaMinimap!)
+            p.fillColor = new Color(1f, 1f, 1f, 0.22f);
+            DrawRoundedRect(p, new Rect(tubeX + 5.5f, tubeTop + 14f, 5.2f, tubeH - 28f), 2.6f);
+            p.Fill();
+            p.fillColor = new Color(1f, 1f, 1f, 0.12f);
+            DrawRoundedRect(p, new Rect(tubeX + tubeW - 8.5f, tubeTop + 20f, 2.4f, tubeH - 40f), 1.2f);
+            p.Fill();
+
+            // Outer warm ivory-gold bezel rim
+            p.strokeColor = new Color(1f, 0.96f, 0.84f, 0.90f);
+            p.lineWidth = 2.4f;
+            DrawRoundedRect(p, tubeRect, rad);
+            p.Stroke();
+
+            // Delicate inner hairline golden filigree ring
+            p.strokeColor = new Color(0.96f, 0.82f, 0.48f, 0.46f);
+            p.lineWidth = 1.0f;
+            DrawRoundedRect(p, new Rect(tubeX + 3.2f, tubeTop + 3.2f, tubeW - 6.4f, tubeH - 6.4f), rad - 3.2f);
+            p.Stroke();
+
+            // Sculpted nautical compass finials at top & bottom of capsule (matches DermagaMinimap!)
+            void DrawCompassFinial(float cy)
+            {
+                p.fillColor = new Color(0.08f, 0.18f, 0.22f, 0.92f);
+                p.strokeColor = new Color(1f, 0.92f, 0.64f, 0.96f);
+                p.lineWidth = 1.8f;
+                p.BeginPath(); p.Arc(new Vector2(tubeCx, cy), 5.6f, 0f, 360f); p.Fill(); p.Stroke();
+
+                p.fillColor = new Color(1f, 0.90f, 0.54f, 1f);
+                DrawDiamond(p, new Vector2(tubeCx, cy), 3.0f);
+                p.Fill();
+            }
+            DrawCompassFinial(tubeTop);
+            DrawCompassFinial(tubeBot);
+
+            // 6. Golden Target Threshold Line + Faceted Diamond Crest on RIGHT (outer) bezel
+            int targetScore = session && session.Selected != null ? session.Selected.minimumScore : 50;
+            float targetY = (tubeBot - 3f) - Mathf.Clamp01(targetScore / 100f) * usableH;
+            float tPulse = thresholdPulseAge < 0.65f ? Mathf.Sin((thresholdPulseAge / 0.65f) * Mathf.PI) : 0f;
+            Color targetCol = thresholdReached
+                ? Color.Lerp(new Color(1f, 0.90f, 0.40f), Color.white, tPulse * 0.55f)
+                : new Color(1f, 0.85f, 0.38f, 0.98f);
+
+            // Soft golden glow behind threshold bar
+            p.strokeColor = new Color(1f, 0.86f, 0.36f, 0.40f + tPulse * 0.42f);
+            p.lineWidth = 6.5f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(tubeX - 3f, targetY));
+            p.LineTo(new Vector2(tubeX + tubeW + 6f, targetY));
+            p.Stroke();
+
+            // Crisp golden threshold bar
+            p.strokeColor = targetCol;
+            p.lineWidth = 2.4f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(tubeX - 3f, targetY));
+            p.LineTo(new Vector2(tubeX + tubeW + 7f, targetY));
+            p.Stroke();
+
+            // Faceted golden target diamond on right bezel
+            Vector2 dPos = new Vector2(tubeX + tubeW + 10f, targetY);
+            p.fillColor = targetCol;
+            p.strokeColor = new Color(0.28f, 0.17f, 0.04f, 0.96f);
+            p.lineWidth = 1.6f;
+            DrawDiamond(p, dPos, 6.8f + tPulse * 2.8f);
+            p.Fill();
+            p.Stroke();
+
+            p.fillColor = new Color(1f, 0.99f, 0.90f, 0.96f);
+            DrawDiamond(p, dPos, 3.0f);
+            p.Fill();
+
+            // 7. Expressive Gliding Fish Pointer riding cleanly on the LEFT (inward) side, facing RIGHT toward the water level!
+            float pointerY = Mathf.Clamp(surfaceY, tubeTop + 18f, tubeBot - 18f);
+            float wag = Mathf.Sin(t * 11.5f) * 2.2f;
+            float fx = tubeX - 18f; // body center at x=26, nose at x=35 pointing toward tubeX=44, tail at x=10!
+
+            // Soft dark-coastal drop shadow for guaranteed contrast over ocean, dock, or sand
+            p.fillColor = new Color(0.03f, 0.12f, 0.17f, 0.56f);
+            DrawEllipse(p, new Vector2(fx, pointerY + 2.4f), 9.4f, 6.0f);
+            p.Fill();
+
+            Color fishFill = thresholdReached
+                ? new Color(1f, 0.94f, 0.66f, 1f)
+                : new Color(1f, 0.98f, 0.92f, 1f);
+            Color fishRim = new Color(0.08f, 0.22f, 0.27f, 0.92f);
+
+            // Wagging tail fin (on the LEFT of the fish body — clean straight polygon, zero bezier miter!)
+            p.fillColor = fishFill;
+            p.strokeColor = fishRim;
+            p.lineWidth = 1.5f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(fx - 7.0f, pointerY));
+            p.LineTo(new Vector2(fx - 15.6f, pointerY - 6.2f + wag));
+            p.LineTo(new Vector2(fx - 13.4f, pointerY + wag * 0.4f));
+            p.LineTo(new Vector2(fx - 15.6f, pointerY + 6.2f + wag));
+            p.ClosePath();
+            p.Fill();
+            p.Stroke();
+
+            // Cute top dorsal fin (clean rounded polygon — avoids Unity Painter2D QuadraticCurveTo+ClosePath spike!)
+            p.BeginPath();
+            p.MoveTo(new Vector2(fx - 4.0f, pointerY - 4.5f));
+            p.LineTo(new Vector2(fx - 1.2f, pointerY - 9.0f));
+            p.LineTo(new Vector2(fx + 2.6f, pointerY - 7.6f));
+            p.LineTo(new Vector2(fx + 4.4f, pointerY - 4.2f));
+            p.ClosePath();
+            p.Fill();
+            p.Stroke();
+
+            // Plush fish body facing RIGHT toward the glass tube
+            DrawEllipse(p, new Vector2(fx, pointerY), 9.0f, 5.7f);
+            p.Fill();
+            p.Stroke();
+
+            // Subtle warm cheek/gill highlight
+            p.fillColor = thresholdReached
+                ? new Color(1f, 0.80f, 0.34f, 0.65f)
+                : new Color(0.32f, 0.88f, 0.84f, 0.45f);
+            DrawEllipse(p, new Vector2(fx + 1.2f, pointerY + 0.9f), 3.2f, 2.2f);
+            p.Fill();
+
+            // Crisp eye near the right nose
+            p.fillColor = new Color(0.06f, 0.20f, 0.25f, 1f);
+            p.BeginPath();
+            p.Arc(new Vector2(fx + 4.6f, pointerY - 0.9f), 1.65f, 0f, 360f);
+            p.Fill();
+            p.fillColor = Color.white;
+            p.BeginPath();
+            p.Arc(new Vector2(fx + 5.1f, pointerY - 1.4f), 0.62f, 0f, 360f);
+            p.Fill();
+
+            // Delicate horizontal pointer tick bridging the fish nose to the glass bezel
+            p.strokeColor = new Color(1f, 0.96f, 0.84f, 0.82f);
+            p.lineWidth = 1.8f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(fx + 10.6f, pointerY));
+            p.LineTo(new Vector2(tubeX - 1.8f, pointerY));
+            p.Stroke();
+
+            // 8. Golden celebratory starburst when crossing target threshold
+            if (thresholdPulseAge < 0.70f)
+            {
+                float bt = thresholdPulseAge / 0.70f;
+                float ba = (1f - bt) * 0.96f;
+                for (int s = 0; s < 8; s++)
+                {
+                    float ang = (s / 8f) * Mathf.PI * 2f + bt * 1.1f;
+                    float dist = 10f + bt * 30f;
+                    Vector2 sp = new Vector2(tubeCx + Mathf.Cos(ang) * dist, targetY + Mathf.Sin(ang) * dist);
+                    p.fillColor = new Color(1f, 0.92f, 0.52f, ba);
+                    DrawDiamond(p, sp, 4.0f * (1f - bt * 0.45f));
+                    p.Fill();
+                }
+            }
+        }
+
+        private void DrawCenteredRewardAmbience(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 40f || r.height < 40f) return;
+
+            // Deep coastal translucent ocean veil (allows world glow to breathe softly behind)
+            var mesh = ctx.Allocate(4, 6);
+            var topCol = new Color32(12, 42, 54, 212);
+            var botCol = new Color32(8, 28, 38, 232);
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, 0f, Vertex.nearZ), tint = topCol });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, 0f, Vertex.nearZ), tint = topCol });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, r.height, Vertex.nearZ), tint = botCol });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, r.height, Vertex.nearZ), tint = botCol });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(2);
+            mesh.SetNextIndex(0); mesh.SetNextIndex(2); mesh.SetNextIndex(3);
+
+            var p = ctx.painter2D;
+            float t = Time.unscaledTime;
+
+            // Gentle sunlit ocean god-rays drifting diagonally across the backdrop
+            for (int i = 0; i < 4; i++)
+            {
+                float drift = Mathf.Sin(t * (0.35f + i * 0.10f) + i * 1.8f) * 24f;
+                float x0 = r.width * (0.20f + i * 0.18f) + drift;
+                float wTop = 44f + (i % 2) * 26f;
+                float wBot = wTop * 1.9f;
+                p.fillColor = new Color(0.84f, 0.98f, 0.98f, 0.045f + 0.018f * Mathf.Sin(t * 0.9f + i));
+                p.BeginPath();
+                p.MoveTo(new Vector2(x0, 0f));
+                p.LineTo(new Vector2(x0 + wTop, 0f));
+                p.LineTo(new Vector2(x0 + wBot + 90f, r.height));
+                p.LineTo(new Vector2(x0 + 90f, r.height));
+                p.ClosePath();
+                p.Fill();
+            }
+
+            // Drifting sunlit motes & gentle rising bubbles
+            for (int i = 0; i < 14; i++)
+            {
+                float seed = i * 2.07f + 0.3f;
+                float px = r.width * (0.08f + 0.84f * Mathf.Repeat(seed * 0.37f + t * 0.006f, 1f));
+                float py = r.height * (0.06f + 0.88f * Mathf.Repeat(seed * 0.61f - t * 0.014f, 1f));
+                float alpha = 0.08f + 0.10f * Mathf.Sin(t * 1.6f + seed * 3f);
+                if (i % 3 == 0)
+                {
+                    p.strokeColor = new Color(0.82f, 0.98f, 1f, alpha * 1.4f);
+                    p.lineWidth = 1.2f;
+                    p.BeginPath();
+                    p.Arc(new Vector2(px, py), 3.0f + (i % 3) * 1.5f, 0f, 360f);
+                    p.Stroke();
+                }
+                else
+                {
+                    p.fillColor = new Color(1f, 0.94f, 0.74f, alpha);
+                    p.BeginPath();
+                    p.Arc(new Vector2(px, py), 2.2f + (i % 3) * 1.0f, 0f, 360f);
+                    p.Fill();
+                }
+            }
+        }
+
+        private void DrawHeroFishSpotlight(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 60f || r.height < 60f) return;
+
+            Vector2 c = r.center;
+            float t = Time.unscaledTime;
+            var p = ctx.painter2D;
+
+            // 1. True smooth volumetric radial spotlight mesh (feathers seamlessly to 0 alpha — ZERO circle outline!)
+            float breathe = Mathf.Sin(t * 1.8f) * 6f;
+            float baseRad = Mathf.Min(r.width, r.height) * 0.44f;
+            DrawRadialGlowMesh(ctx, c, baseRad + 42f + breathe,
+                new Color(resultAccent.r, resultAccent.g, resultAccent.b, resultLegendary ? 0.34f : 0.24f),
+                new Color(0.36f, 0.82f, 0.86f, 0.10f));
+            DrawRadialGlowMesh(ctx, c, baseRad * 0.72f + breathe * 0.5f,
+                new Color(0.86f, 0.99f, 0.97f, 0.22f),
+                new Color(0.55f, 0.90f, 0.90f, 0.06f));
+
+            // 2. Soft grounded elliptical 3D depth shadow floating beneath the swimming fish
+            Vector2 shCenter = new Vector2(c.x, r.height - 42f);
+            float shRx = 96f + Mathf.Sin(t * 2.6f) * 4f;
+            float shRy = 13f;
+            p.fillColor = new Color(0.02f, 0.10f, 0.14f, 0.34f);
+            DrawEllipse(p, shCenter, shRx, shRy);
+            p.Fill();
+
+            // 3. Twinkling coastal/rarity diamond sparkles orbiting softly around the 3D fish
+            int sparkCount = resultLegendary ? 10 : 6;
+            for (int i = 0; i < sparkCount; i++)
+            {
+                float ang = (i / (float)sparkCount) * Mathf.PI * 2f + t * 0.18f;
+                float dist = baseRad * (0.80f + (i % 3) * 0.14f);
+                float pulse = Mathf.Max(0f, Mathf.Sin(t * (1.8f + (i % 3) * 0.4f) + i * 1.4f));
+                if (pulse < 0.08f) continue;
+
+                Vector2 sp = c + new Vector2(Mathf.Cos(ang) * dist * 1.25f, Mathf.Sin(ang) * dist * 0.85f);
+                Color col = resultLegendary
+                    ? new Color(1f, 0.90f, 0.42f, pulse * 0.92f)
+                    : new Color(resultAccent.r, resultAccent.g, resultAccent.b, pulse * 0.78f);
+                p.fillColor = col;
+                DrawDiamond(p, sp, 2.8f + pulse * 3.8f);
+                p.Fill();
+            }
+        }
+
+
+        private void DrawContinueButtonBg(MeshGenerationContext ctx)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 24f || r.height < 16f) return;
+
+            // Whisper-clean minimal white underline & subtle hover wash (zero glass pill, zero nested borders)
+            if (continueHovered)
+            {
+                var p = ctx.painter2D;
+                p.fillColor = new Color(1f, 1f, 1f, 0.11f);
+                DrawRoundedRect(p, new Rect(0f, 0f, r.width, r.height), 8f);
+                p.Fill();
+            }
+
+            float lineW = continueHovered ? r.width * 0.86f : r.width * 0.56f;
+            float x0 = (r.width - lineW) * 0.5f;
+            float x1 = x0 + lineW;
+            float y = r.height - 1.5f;
+            byte midA = (byte)(continueHovered ? 190 : 88);
+            var mesh = ctx.Allocate(6, 12);
+            var edge = new Color32(255, 255, 255, 0);
+            var mid = new Color32(255, 255, 255, midA);
+            float xm = r.width * 0.5f;
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x0, y, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x0, y + 1.2f, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(xm, y, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(xm, y + 1.2f, Vertex.nearZ), tint = mid });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x1, y, Vertex.nearZ), tint = edge });
+            mesh.SetNextVertex(new Vertex { position = new Vector3(x1, y + 1.2f, Vertex.nearZ), tint = edge });
+            mesh.SetNextIndex(0); mesh.SetNextIndex(2); mesh.SetNextIndex(3);
+            mesh.SetNextIndex(0); mesh.SetNextIndex(3); mesh.SetNextIndex(1);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(4); mesh.SetNextIndex(5);
+            mesh.SetNextIndex(2); mesh.SetNextIndex(5); mesh.SetNextIndex(3);
+        }
+
+
+        private static void DrawRadialGlowMesh(MeshGenerationContext ctx, Vector2 center, float radius, Color innerCol, Color midCol)
+        {
+            const int segs = 36;
+            // Center (0) + Mid ring (1..segs) + Outer zero-alpha ring (segs+1..2*segs)
+            var mesh = ctx.Allocate(1 + segs * 2, segs * 9);
+            Color32 c0 = innerCol;
+            Color32 c1 = midCol;
+            Color32 c2 = new Color32(c1.r, c1.g, c1.b, 0);
+            mesh.SetNextVertex(new Vertex { position = new Vector3(center.x, center.y, Vertex.nearZ), tint = c0 });
+            float rMid = radius * 0.56f;
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                mesh.SetNextVertex(new Vertex { position = new Vector3(center.x + Mathf.Cos(a) * rMid, center.y + Mathf.Sin(a) * rMid, Vertex.nearZ), tint = c1 });
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                mesh.SetNextVertex(new Vertex { position = new Vector3(center.x + Mathf.Cos(a) * radius, center.y + Mathf.Sin(a) * radius, Vertex.nearZ), tint = c2 });
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int next = (i + 1) % segs;
+                ushort mA = (ushort)(1 + i);
+                ushort mB = (ushort)(1 + next);
+                ushort oA = (ushort)(1 + segs + i);
+                ushort oB = (ushort)(1 + segs + next);
+                mesh.SetNextIndex(0); mesh.SetNextIndex(mA); mesh.SetNextIndex(mB);
+                mesh.SetNextIndex(mA); mesh.SetNextIndex(oA); mesh.SetNextIndex(oB);
+                mesh.SetNextIndex(mA); mesh.SetNextIndex(oB); mesh.SetNextIndex(mB);
+            }
+        }
+
+        private static void DrawDiamond(Painter2D painter, Vector2 at, float size) =>
+            Sagara.UI.SagaraUiDrawing.DrawDiamond(painter, at, size);
+
+        private static void DrawEllipse(Painter2D p, Vector2 center, float rx, float ry)
+        {
+            const int segs = 28;
+            p.BeginPath();
+            for (int i = 0; i <= segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                Vector2 pt = new Vector2(center.x + Mathf.Cos(a) * rx, center.y + Mathf.Sin(a) * ry);
+                if (i == 0) p.MoveTo(pt);
+                else p.LineTo(pt);
+            }
+            p.ClosePath();
+        }
+
+        private static void DrawRoundedRect(Painter2D p, Rect rect, float radius) =>
+            Sagara.UI.SagaraUiDrawing.DrawRoundedRect(p, rect, radius);
+
+    }
+}

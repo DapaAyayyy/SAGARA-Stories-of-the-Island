@@ -240,20 +240,7 @@ namespace Sagara.UI
             p.Stroke();
         }
 
-        private static void DrawRoundedRect(Painter2D p, Rect rect, float radius)
-        {
-            float r = Mathf.Min(radius, Mathf.Min(rect.width, rect.height) * 0.5f);
-            p.BeginPath();
-            p.MoveTo(new Vector2(rect.xMin + r, rect.yMin));
-            p.LineTo(new Vector2(rect.xMax - r, rect.yMin));
-            p.Arc(new Vector2(rect.xMax - r, rect.yMin + r), r, 270f, 360f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMax, rect.yMax - r));
-            p.Arc(new Vector2(rect.xMax - r, rect.yMax - r), r, 0f, 90f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMin + r, rect.yMax));
-            p.Arc(new Vector2(rect.xMin + r, rect.yMax - r), r, 90f, 180f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(rect.xMin, rect.yMin + r));
-            p.Arc(new Vector2(rect.xMin + r, rect.yMin + r), r, 180f, 270f, ArcDirection.Clockwise);
-            p.ClosePath();
-        }
+        private static void DrawRoundedRect(Painter2D p, Rect rect, float radius) =>
+            SagaraUiDrawing.DrawRoundedRect(p, rect, radius);
     }
 }

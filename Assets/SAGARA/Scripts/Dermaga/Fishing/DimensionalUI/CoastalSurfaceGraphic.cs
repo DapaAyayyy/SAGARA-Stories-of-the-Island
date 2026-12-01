@@ -4,6 +4,8 @@ using UnityEngine.UI;
 namespace Sagara.Dermaga.Fishing
 {
     /// <summary>
+    /// Legacy Gen-3 uGUI dimensional fishing surface graphic retained for prefab/scene compatibility.
+    /// Active runtime fishing UI is rendered by Gen-4 <c>Sagara.DermagaV2.DermagaFishingHud</c>.
     /// A UI mesh surface: rounded geometry, directional bevel shading, or a soft
     /// shadow. No baked labels.
     /// </summary>

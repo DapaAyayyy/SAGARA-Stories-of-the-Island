@@ -82,20 +82,6 @@ namespace Sagara.Dermaga.Fishing
             turntable.transform.SetParent(stage.transform, false);
         }
 
-        void AddLight(string name, Vector3 p, Color tint, float intensity)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(stage.transform, false);
-            go.transform.localPosition = p;
-            var light = go.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = 8;
-            light.intensity = intensity;
-            light.color = tint;
-            light.shadows = LightShadows.None;
-            light.cullingMask = 1 << PreviewLayer;
-        }
-
         Bounds BoundsOf()
         {
             var renderers = model.GetComponentsInChildren<Renderer>();

@@ -39,6 +39,18 @@ public sealed class PlayerCameraFollow : MonoBehaviour
     public float EffectiveMaxZoom => maxZoom;
     public float CurrentTargetZoom => zoom;
 
+    /// <summary>Adjusts the orthographic zoom target cleanly without reflection.</summary>
+    public void AdjustZoom(float delta)
+    {
+        zoom = Mathf.Clamp(zoom + delta, minZoom, maxZoom);
+    }
+
+    /// <summary>Adjusts the orthographic zoom target within explicit caller bounds.</summary>
+    public void AdjustZoom(float delta, float minLimit, float maxLimit)
+    {
+        zoom = Mathf.Clamp(zoom + delta, minLimit, maxLimit);
+    }
+
     private void Awake()
     {
         view = GetComponent<Camera>();

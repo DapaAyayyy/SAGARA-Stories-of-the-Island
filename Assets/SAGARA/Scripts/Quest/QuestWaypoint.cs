@@ -43,20 +43,8 @@ internal sealed class QuestWaypoint
             return;
         }
 
-        const float horizontalLimit = .43f;
-        const float verticalLimit = .41f;
         Vector3 worldPoint = target.position + Vector3.up * .9f;
-        Vector3 point = camera.WorldToViewportPoint(worldPoint);
-        var direction = new Vector2(point.x - .5f, .5f - point.y);
-        offscreen = point.z <= .05f || Mathf.Abs(direction.x) > horizontalLimit || Mathf.Abs(direction.y) > verticalLimit;
-        if (offscreen)
-        {
-            Vector3 local = camera.transform.InverseTransformPoint(worldPoint);
-            var cameraDirection = new Vector2(local.x, -local.y);
-            direction = cameraDirection.sqrMagnitude > .0001f ? cameraDirection.normalized : Vector2.up;
-            float fit = Mathf.Max(Mathf.Abs(direction.x) / horizontalLimit, Mathf.Abs(direction.y) / verticalLimit);
-            direction /= Mathf.Max(.01f, fit);
-        }
+        Vector2 direction = Sagara.UI.SagaraUiDrawing.ProjectWorldWaypoint(camera, worldPoint, out offscreen);
 
         marker.style.left = width * (.5f + direction.x) - 44f;
         marker.style.top = height * (.5f + direction.y) - 34f;
@@ -109,13 +97,6 @@ internal sealed class QuestWaypoint
         painter.Stroke();
     }
 
-    internal static void DrawDiamond(Painter2D painter, Vector2 center, float size)
-    {
-        painter.BeginPath();
-        painter.MoveTo(center + Vector2.up * size);
-        painter.LineTo(center + Vector2.right * size);
-        painter.LineTo(center - Vector2.up * size);
-        painter.LineTo(center - Vector2.right * size);
-        painter.ClosePath();
-    }
+    internal static void DrawDiamond(Painter2D painter, Vector2 center, float size) =>
+        Sagara.UI.SagaraUiDrawing.DrawDiamond(painter, center, size);
 }

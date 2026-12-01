@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 namespace Sagara.Dermaga.Fishing
 {
     /// <summary>
+    /// Legacy Gen-1 IMGUI fishing HUD retained for prefab/scene serialization compatibility.
+    /// Active runtime fishing UI is rendered by Gen-4 <c>Sagara.DermagaV2.DermagaFishingHud</c>.
     /// Fishing UI state binding and transitions; no scoring or randomness.
     /// </summary>
     public sealed class FishingHud : MonoBehaviour

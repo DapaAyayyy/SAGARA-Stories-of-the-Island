@@ -234,6 +234,7 @@ namespace Sagara.DermagaV2
             TryDeleteFile(primary);
             TryDeleteFile(backup);
             TryDeleteFile(lockFile);
+            QuestLog.DeleteSaveFiles();
         }
 
         private static void TryDeleteFile(string filePath)

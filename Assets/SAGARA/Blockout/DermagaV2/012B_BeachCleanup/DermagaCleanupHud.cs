@@ -612,36 +612,25 @@ namespace Sagara.DermagaV2
                 return;
             }
 
-            Vector3 point = guidance.DestinationViewport;
-            Vector2 direction = new Vector2(point.x - .5f, .5f - point.y);
-
             float width = container.layout.width;
             float height = container.layout.height;
-            markerOffscreen = point.z <= 0.05f || Mathf.Abs(direction.x) > .43f || Mathf.Abs(direction.y) > .41f;
-            if (markerOffscreen)
+            Camera cam = Camera.main;
+            Vector2 direction;
+            if (cam && guidance.CurrentTarget)
             {
-                // Compute true camera-space screen direction directly (immune to perspective flip when target is south/behind camera!)
-                Camera cam = Camera.main;
-                if (cam && guidance.CurrentTarget)
+                direction = Sagara.UI.SagaraUiDrawing.ProjectWorldWaypoint(
+                    cam, guidance.CurrentTarget.position + Vector3.up * 0.9f, out markerOffscreen);
+            }
+            else
+            {
+                Vector3 point = guidance.DestinationViewport;
+                direction = new Vector2(point.x - .5f, .5f - point.y);
+                markerOffscreen = point.z <= 0.05f || Mathf.Abs(direction.x) > .43f || Mathf.Abs(direction.y) > .41f;
+                if (markerOffscreen)
                 {
-                    Vector3 local = cam.transform.InverseTransformPoint(guidance.CurrentTarget.position + Vector3.up * 0.9f);
-                    Vector2 camDir = new Vector2(local.x, -local.y);
-                    if (camDir.sqrMagnitude > 0.0001f)
-                    {
-                        direction = camDir.normalized;
-                    }
-                    else
-                    {
-                        direction = Vector2.up;
-                    }
+                    if (point.z < 0f) direction = -direction;
+                    direction = Sagara.UI.SagaraUiDrawing.ClampOffscreenDirectionLInf(direction);
                 }
-                else if (point.z < 0f)
-                {
-                    direction = -direction;
-                }
-
-                float fit = Mathf.Max(Mathf.Abs(direction.x) / .43f, Mathf.Abs(direction.y) / .41f);
-                direction /= Mathf.Max(.01f, fit);
             }
 
             marker.style.left = width * (.5f + direction.x) - 44f;
@@ -748,25 +737,8 @@ namespace Sagara.DermagaV2
             Sagara.UI.CoastalActionPromptRenderer.DrawKeycapHalo(ctx, actionRipplePhase);
         }
 
-        private static void DrawRoundedRect(Painter2D p, Rect rect, float radius)
-        {
-            float r = Mathf.Min(radius, Mathf.Min(rect.width, rect.height) * 0.5f);
-            float x0 = rect.xMin;
-            float y0 = rect.yMin;
-            float x1 = rect.xMax;
-            float y1 = rect.yMax;
-            p.BeginPath();
-            p.MoveTo(new Vector2(x0 + r, y0));
-            p.LineTo(new Vector2(x1 - r, y0));
-            p.Arc(new Vector2(x1 - r, y0 + r), r, 270f, 360f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(x1, y1 - r));
-            p.Arc(new Vector2(x1 - r, y1 - r), r, 0f, 90f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(x0 + r, y1));
-            p.Arc(new Vector2(x0 + r, y1 - r), r, 90f, 180f, ArcDirection.Clockwise);
-            p.LineTo(new Vector2(x0, y0 + r));
-            p.Arc(new Vector2(x0 + r, y0 + r), r, 180f, 270f, ArcDirection.Clockwise);
-            p.ClosePath();
-        }
+        private static void DrawRoundedRect(Painter2D p, Rect rect, float radius) =>
+            Sagara.UI.SagaraUiDrawing.DrawRoundedRect(p, rect, radius);
 
         private static void DrawNoticeBg(MeshGenerationContext ctx)
         {
@@ -1000,15 +972,8 @@ namespace Sagara.DermagaV2
             p.Fill();
         }
 
-        private static void DrawDiamond(Painter2D painter, Vector2 at, float size)
-        {
-            painter.BeginPath();
-            painter.MoveTo(at + Vector2.up * size);
-            painter.LineTo(at + Vector2.right * size);
-            painter.LineTo(at - Vector2.up * size);
-            painter.LineTo(at - Vector2.right * size);
-            painter.ClosePath();
-        }
+        private static void DrawDiamond(Painter2D painter, Vector2 at, float size) =>
+            Sagara.UI.SagaraUiDrawing.DrawDiamond(painter, at, size);
 
         private static float Smooth(float value) => value * value * (3f - 2f * value);
 

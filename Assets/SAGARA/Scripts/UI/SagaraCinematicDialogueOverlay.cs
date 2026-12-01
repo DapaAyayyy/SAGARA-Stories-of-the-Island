@@ -394,26 +394,7 @@ namespace Sagara.UI
             return l;
         }
 
-        private static void DrawFadeScrim(MeshGenerationContext ctx)
-        {
-            Rect r = ctx.visualElement.contentRect;
-            if (r.width < 10f || r.height < 10f) return;
-            var mesh = ctx.Allocate(6, 12);
-            var top = new Color32(6, 10, 18, 0);
-            var mid = new Color32(6, 10, 18, 132);
-            var bot = new Color32(6, 10, 18, 220);
-            float my = r.height * 0.42f;
-            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, 0f, Vertex.nearZ), tint = top });
-            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, 0f, Vertex.nearZ), tint = top });
-            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, my, Vertex.nearZ), tint = mid });
-            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, my, Vertex.nearZ), tint = mid });
-            mesh.SetNextVertex(new Vertex { position = new Vector3(0f, r.height, Vertex.nearZ), tint = bot });
-            mesh.SetNextVertex(new Vertex { position = new Vector3(r.width, r.height, Vertex.nearZ), tint = bot });
-            mesh.SetNextIndex(0); mesh.SetNextIndex(1); mesh.SetNextIndex(3);
-            mesh.SetNextIndex(0); mesh.SetNextIndex(3); mesh.SetNextIndex(2);
-            mesh.SetNextIndex(2); mesh.SetNextIndex(3); mesh.SetNextIndex(5);
-            mesh.SetNextIndex(2); mesh.SetNextIndex(5); mesh.SetNextIndex(4);
-        }
+        private static void DrawFadeScrim(MeshGenerationContext ctx) => SagaraUiDrawing.DrawFadeScrim(ctx);
 
         private static void DrawDiamond(MeshGenerationContext ctx)
         {
@@ -423,12 +404,7 @@ namespace Sagara.UI
             float s = Mathf.Min(cx, cy) - 0.5f;
             var p = ctx.painter2D;
             p.fillColor = GoldAccent;
-            p.BeginPath();
-            p.MoveTo(new Vector2(cx, cy - s));
-            p.LineTo(new Vector2(cx + s, cy));
-            p.LineTo(new Vector2(cx, cy + s));
-            p.LineTo(new Vector2(cx - s, cy));
-            p.ClosePath();
+            SagaraUiDrawing.DrawDiamond(p, new Vector2(cx, cy), s);
             p.Fill();
         }
     }
