@@ -143,10 +143,16 @@ namespace Sagara.Village.Festival
         public FestivalStage CurrentStage { get; private set; } = FestivalStage.MalamPenuhKebahagiaan;
         public bool IsSequenceActive { get; private set; }
 
+        /// <summary>
+        /// Optional one-shot stage override applied cleanly on scene Start() by the QA/Demo Quest Skipper.
+        /// </summary>
+        internal static FestivalStage? PendingDemoStage;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic()
         {
             Active = null;
+            PendingDemoStage = null;
         }
 
         private void Awake()
@@ -166,7 +172,56 @@ namespace Sagara.Village.Festival
         private void Start()
         {
             AutoBindMissingReferences();
+            if (PendingDemoStage.HasValue)
+            {
+                FestivalStage target = PendingDemoStage.Value;
+                PendingDemoStage = null;
+                ApplyDemoStageOnStart(target);
+                return;
+            }
+
             StageCrowdForArrival(instant: true);
+        }
+
+        private void ApplyDemoStageOnStart(FestivalStage target)
+        {
+            switch (target)
+            {
+                case FestivalStage.SambutanBuRatna:
+                    StageCrowdForArrival(instant: true);
+                    StartOpeningSpeech();
+                    break;
+                case FestivalStage.BakarIkanPakDarma:
+                    CurrentStage = FestivalStage.BakarIkanPakDarma;
+                    StageCrowdForFestivalActivities(instant: true);
+                    break;
+                case FestivalStage.HidanganDanMinuman:
+                    CurrentStage = FestivalStage.HidanganDanMinuman;
+                    StageCrowdForFestivalActivities(instant: true);
+                    break;
+                case FestivalStage.GabungMejaMakan:
+                    CurrentStage = FestivalStage.GabungMejaMakan;
+                    StageCrowdForFestivalActivities(instant: true);
+                    break;
+                case FestivalStage.MalamKebersamaan:
+                    StageCrowdForFestivalActivities(instant: true);
+                    StartMalamKebersamaanStage();
+                    break;
+                case FestivalStage.SebuahAwalBaru:
+                    CurrentStage = FestivalStage.SebuahAwalBaru;
+                    StageCrowdForPreClosing(instant: true);
+                    break;
+                case FestivalStage.EndingDanKredit:
+                    CurrentStage = FestivalStage.EndingDanKredit;
+                    StageVerandaForSpeech();
+                    StageCrowdForEndingLinger();
+                    if (festivalEnding) festivalEnding.StartInEngineEnding();
+                    break;
+                default:
+                    CurrentStage = FestivalStage.MalamPenuhKebahagiaan;
+                    StageCrowdForArrival(instant: true);
+                    break;
+            }
         }
 
         private void OnDisable()

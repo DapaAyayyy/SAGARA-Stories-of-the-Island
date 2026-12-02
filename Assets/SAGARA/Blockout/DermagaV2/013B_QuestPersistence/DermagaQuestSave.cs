@@ -237,6 +237,48 @@ namespace Sagara.DermagaV2
             QuestLog.DeleteSaveFiles();
         }
 
+        /// <summary>
+        /// Replaces only the Dermaga save files with a validated snapshot for demo/QA chapter jumping.
+        /// Rejects any invalid snapshot so corrupt state can never be written to disk.
+        /// </summary>
+        internal static bool WritePresetSnapshot(DermagaQuestSnapshot progress)
+        {
+            if (progress == null || !progress.IsValid())
+            {
+                return false;
+            }
+
+            string folder = GetActiveSaveFolder();
+            string primary = Path.Combine(folder, FileName);
+            string backup = primary + ".bak";
+            string lockFile = primary + ".lock";
+            string temp = primary + ".preset.tmp";
+
+            try
+            {
+                Directory.CreateDirectory(folder);
+                TryDeleteFile(primary);
+                TryDeleteFile(backup);
+                TryDeleteFile(lockFile);
+
+                byte[] json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(progress, true));
+                using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(json, 0, json.Length);
+                    stream.Flush(flushToDisk: true);
+                }
+
+                File.Move(temp, primary);
+                return true;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"DermagaV2 could not write preset snapshot: {error.Message}");
+                TryDeleteFile(temp);
+                return false;
+            }
+        }
+
         private static void TryDeleteFile(string filePath)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
