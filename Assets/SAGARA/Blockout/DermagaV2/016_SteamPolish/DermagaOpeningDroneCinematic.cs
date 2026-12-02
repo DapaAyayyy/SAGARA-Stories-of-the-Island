@@ -71,6 +71,7 @@ namespace Sagara.DermagaV2
             s_forceOpeningDroneOnNextLoad = false;
         }
 
+        // Ini trigger supaya drone view hanya ada di awal jadi tidak terjadi dua kali drone view 
         public bool ShouldPlayOpeningDrone =>
             !Sagara.MainMenu.MainMenuLiveEnvironment.IsMainMenuPreviewActive &&
             (s_forceOpeningDroneOnNextLoad || (playOnFreshStart && !s_introPlayedThisSession && quest && quest.Phase == DermagaQuestPhase.MeetPakDarma));
@@ -520,6 +521,7 @@ namespace Sagara.DermagaV2
             IsPlaying = false;
         }
 
+        // Mengambil alih main camera untuk cinematic sehingga yang awalnya posisinya  orthographic menjadi drone fov 44 derajat
         private IEnumerator DroneSequenceRoutine(DroneShot[] shots)
         {
             var cam = Camera.main;

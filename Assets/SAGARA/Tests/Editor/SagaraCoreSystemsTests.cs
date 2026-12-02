@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using Sagara.DebugTools;
 using Sagara.Dermaga.Fishing;
 using Sagara.DermagaV2;
 using Sagara.MainMenu;
@@ -547,6 +548,39 @@ namespace Sagara.Tests.Editor
             Assert.IsFalse(float.IsNaN(clamped.x) || float.IsNaN(clamped.y));
             Assert.That(clamped.x, Is.EqualTo(0f).Within(1e-4f));
             Assert.That(clamped.y, Is.EqualTo(0.41f).Within(1e-4f));
+        }
+
+        // =====================================================================
+        // QUEST SKIP MENU SNAPSHOT VALIDATION (ALL 17 DERMAGA PHASES + 2/3 FISH)
+        // =====================================================================
+
+        [Test]
+        public void QuestSkipMenu_AllDermagaFlowSnapshots_AreValidAndMonotonic()
+        {
+            DermagaQuestSnapshot previous = null;
+            foreach (DermagaQuestPhase phase in SagaraQuestSkipMenu.DermagaFlowOrder)
+            {
+                DermagaQuestSnapshot snap = SagaraQuestSkipMenu.BuildDermagaSnapshot(phase, 0);
+                Assert.IsTrue(snap.IsValid(), $"Generated skip snapshot for phase {phase} failed IsValid().");
+
+                if (previous != null)
+                {
+                    Assert.IsTrue(snap.Includes(previous), $"Phase {phase} must monotonically include previous phase {(DermagaQuestPhase)previous.phase}.");
+                }
+                previous = snap;
+            }
+        }
+
+        [Test]
+        public void QuestSkipMenu_FestivalFishPartialPreset_IsValidAndClamped()
+        {
+            DermagaQuestSnapshot twoOfThree = SagaraQuestSkipMenu.BuildDermagaSnapshot(DermagaQuestPhase.CatchFestivalFish, 2);
+            Assert.IsTrue(twoOfThree.IsValid());
+            Assert.AreEqual(2, twoOfThree.festivalFishCaught);
+
+            DermagaQuestSnapshot overflow = SagaraQuestSkipMenu.BuildDermagaSnapshot(DermagaQuestPhase.CatchFestivalFish, 99);
+            Assert.IsTrue(overflow.IsValid(), "Overflow festival fish count must clamp safely below FestivalFishCount.");
+            Assert.AreEqual(DermagaIntroProgress.FestivalFishCount - 1, overflow.festivalFishCaught);
         }
     }
 }
